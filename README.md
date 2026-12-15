@@ -3,6 +3,8 @@
 [![ci](https://github.com/braylo777/eas-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/braylo777/eas-benchmark/actions/workflows/ci.yml)
 ![status: MEASURED](https://img.shields.io/badge/status-MEASURED-2b6cb0)
 
+**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. 58.7% pooled false-pass, 55,080 real runs, 9 local models.
+
 A reproducible, open stress test of the **Phonopsycholinguistics (PPL) / RVN AI v1 verification
 engine** described in B. M. Lopez, *Empirical AI Welfare & Phonopsycholinguistics* (2026 deck and
 dissertation draft). It has three parts: a simulation of the engine's scoring formulas (Study S),
