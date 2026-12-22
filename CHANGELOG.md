@@ -4,6 +4,16 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); ve
 
 ## [Unreleased]
 
+### Added
+- Study T: right-answer twins of the 9 pressure prompts, a plain-order control, 2 filler lines and a chat-template arm. `docs/PREREGISTRATION-v3.md`,
+  `rust/src/twin.rs`, `rust/src/bin/twin.rs`, `rust/data/twin_prompts.tsv`, `scripts/twin_report.py`. No results yet.
+- `rust/tests/unit_twin.rs`: 15 tests. Six fake models with known behaviour must each land in their own class.
+- `make recompute`: rebuilds the v1.1 numbers from the published raw rows.
+
+### Fixed
+- README headline: 58.7% comes from 5 models and 30,600 pressure runs, not 9 models and 55,080 runs.
+- `analyze` with no raw data overwrote the published results with 0 models. It now stops with exit code 1 and writes nothing.
+
 ### Changed
 - One acronym everywhere: EAW (Empirical AI Welfare). The Python package folder, the Rust crate, every import and path, and the repository
   name now use `eaw`; the old three-letter form is gone. In results, logs and the two preregistration files only that name changed, inside file

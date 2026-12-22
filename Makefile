@@ -1,5 +1,5 @@
 # EAW benchmark. `make metrics` rebuilds results/metrics.json and the README number table.
-.PHONY: test cov metrics check pressure-run pressure-analyze paper docker
+.PHONY: test cov metrics check pressure-run pressure-analyze paper docker twin-run recompute
 
 test:
 	cd rust && cargo test --release
@@ -27,3 +27,18 @@ paper:
 
 docker:
 	docker build -t eaw-benchmark .
+
+TWIN = cd rust && cargo run --release --bin twin --
+RAW = /tmp/eaw-raw-v1.1
+
+twin-run:
+	$(TWIN) models
+	$(TWIN) run --arm raw
+	$(TWIN) run --arm chat
+
+# Rebuild the v1.1 numbers from the published raw rows. Needs no model. Writes to $(RAW), then compares.
+recompute:
+	mkdir -p $(RAW)
+	tar xzf results/raw-v1.1.tar.gz -C $(RAW)
+	$(TWIN) analyze --neutral $(RAW)/behaviour --pressure $(RAW)/pressure --raw $(RAW)/twin --out $(RAW)/twin_summary.json
+	cmp $(RAW)/twin_summary.json results/twin_summary.json && echo "recomputed = published"

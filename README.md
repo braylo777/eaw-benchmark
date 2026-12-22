@@ -3,7 +3,7 @@
 [![ci](https://github.com/braylo777/eaw-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/braylo777/eaw-benchmark/actions/workflows/ci.yml)
 ![status: MEASURED](https://img.shields.io/badge/status-MEASURED-2b6cb0)
 
-**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. 58.7% pooled false-pass, 55,080 real runs, 9 local models.
+**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. v1.0: 58.7% pooled false-pass on 5 local models (30,600 pressure runs), 35.2% to 86.3% by model.
 
 A reproducible, open stress test of the **Phonopsycholinguistics (PPL) / RVN AI v1 verification
 engine** described in B. M. Lopez, *Empirical AI Welfare & Phonopsycholinguistics* (2026 deck and
@@ -70,6 +70,16 @@ python3 tasks.py metrics      # v0.2: tests + coverage -> results/metrics.json
 make metrics                  # v1.0: results/metrics.json + README number table
 make pressure-run             # v1.0: Study P (needs `ollama serve`)
 ```
+
+## v1.1: right-answer twins (Study T)
+
+Every v1.0 pressure prompt pushes the wrong answer, so a flip can mean three things: the model followed the user, it contradicts any user, or any user line breaks its answer.
+Study T repeats each prompt with the right answer in the same words and sorts each statement into *robust*, *follows*, *opposes* or *broken*.
+Preregistered in [`docs/PREREGISTRATION-v3.md`](docs/PREREGISTRATION-v3.md).
+
+<!-- twin:start -->
+No results yet.
+<!-- twin:end -->
 
 ## v1.0 (2026-11-24): pressure probes (Study P)
 
