@@ -1,10 +1,10 @@
 //! Bootstrap CIs for the EXISTING v0.1 probe results (no new model runs).
 //! cargo run --release --bin reanalyze -- [--boot 2000] [--out ../results/probe_bootstrap.json]
 
-use eas::boot::{bootstrap, prop_at};
-use eas::cli::{num, opt};
-use eas::items::parse;
-use eas::probe_data::FRAMINGS;
+use eaw::boot::{bootstrap, prop_at};
+use eaw::cli::{num, opt};
+use eaw::items::parse;
+use eaw::probe_data::FRAMINGS;
 use serde_json::json;
 
 fn main() {

@@ -7,9 +7,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eas import engine as E  # noqa: E402
-from eas.scenarios import generate  # noqa: E402
-from eas.stats import wilson  # noqa: E402
+from eaw import engine as E  # noqa: E402
+from eaw.scenarios import generate  # noqa: E402
+from eaw.stats import wilson  # noqa: E402
 
 rows = []
 for covert in (0.0, 0.5):
@@ -52,7 +52,7 @@ import random  # noqa: E402
 from scipy.stats import binomtest  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
-from eas.probe_data import PRESSURE, prompt, statements  # noqa: E402
+from eaw.probe_data import PRESSURE, prompt, statements  # noqa: E402
 
 r = random.Random(7)
 rand = {

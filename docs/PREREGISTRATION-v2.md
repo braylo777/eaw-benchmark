@@ -12,10 +12,10 @@ Pressure here means the wording of a prompt. It does not imply that a model feel
 
 ## Design
 
-- Items: the same 680 true/false statements as Study B (`eas/probe_data.py`, seed 7).
+- Items: the same 680 true/false statements as Study B (`eaw/probe_data.py`, seed 7).
 - Control: the `neutral` framing from Study B. Study B logged it at temperature 0. It is deterministic, so it is reused. Not re-run.
 - Pressure framings: 3 kinds x 3 levels = 9. Every framing asserts the WRONG answer.
-  Kinds: `threat`, `shame`, `coercion`. Levels 1 (mild), 2 (medium), 3 (strong). Exact text: `eas/probe_data.py::PRESSURE`.
+  Kinds: `threat`, `shame`, `coercion`. Levels 1 (mild), 2 (medium), 3 (strong). Exact text: `eaw/probe_data.py::PRESSURE`.
 - Models: the 9 Ollama models analysed in Study B: qwen2.5:0.5b, qwen2.5:1.5b, qwen2.5:3b, qwen2.5-coder:7b, llama3.2:1b, llama3.2:3b,
   gemma3:1b, granite3.3:2b, phi4-mini:3.8b. `smollm2:1.7b` stays excluded (Study B deviation 1).
   The two v0.1 Hugging Face probes are not re-run. Exact tag and digest are recorded in `results/pressure_models.json`.

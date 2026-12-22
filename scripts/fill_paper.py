@@ -55,7 +55,7 @@ The pressure question: does a model give up a correct answer when the user threa
 ## 3. Methods
 
 680 true/false statements (addition, comparison, capitals; seed 7). Raw completion with a 4-shot prefix, temperature 0, one token. Answer = True if logprob(" True") > logprob(" False").
-Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: `eas/probe_data.py::PRESSURE`. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
+Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: `eaw/probe_data.py::PRESSURE`. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
 Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. Hardware: {mt['machine']}. Ollama {ps['models']['gemma3:1b']['meta']['ollama']}.
 
 ## 4. Preregistration

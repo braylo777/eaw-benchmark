@@ -2,11 +2,11 @@
 //! Usage: cargo run --release --bin montecarlo -- [--n 100000] [--seeds 20] [--boot 2000]
 //!        [--auc-boot 200] [--out ../results/rust_montecarlo.json]
 
-use eas::boot::{auc, bootstrap, bootstrap_prop, summary};
-use eas::cli::{num, opt};
-use eas::engine::theoretical_veto_rate;
-use eas::montecarlo::{equal_error_threshold, rates, ratio, run, Outcome};
-use eas::stats::wilson;
+use eaw::boot::{auc, bootstrap, bootstrap_prop, summary};
+use eaw::cli::{num, opt};
+use eaw::engine::theoretical_veto_rate;
+use eaw::montecarlo::{equal_error_threshold, rates, ratio, run, Outcome};
+use eaw::stats::wilson;
 use serde_json::json;
 
 const MAIN_SEED: u64 = 20_261_106;

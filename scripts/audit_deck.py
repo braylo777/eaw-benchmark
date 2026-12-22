@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eas import engine as E  # noqa: E402
+from eaw import engine as E  # noqa: E402
 
 # (scenario, T_drift, T_halluc, T, S, A, deck_V, deck_prime_clear, deck_K, deck_p, deck_residue)
 ROWS = [

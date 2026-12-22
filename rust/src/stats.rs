@@ -1,4 +1,4 @@
-//! Wilson score interval (port of `eas/stats.py::wilson`).
+//! Wilson score interval (port of `eaw/stats.py::wilson`).
 
 pub const Z95: f64 = 1.959_963_984_540_054;
 

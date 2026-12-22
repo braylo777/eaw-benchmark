@@ -2,8 +2,8 @@
 //! cargo run --release --bin metrics -- [--no-tests] [--coverage] [--python python3]
 //! Run from the rust/ directory.
 
-use eas::cli::{flag, opt};
-use eas::metrics::{loc, parse_cargo_test, parse_llvm_cov, parse_python_tests};
+use eaw::cli::{flag, opt};
+use eaw::metrics::{loc, parse_cargo_test, parse_llvm_cov, parse_python_tests};
 use serde_json::{json, Value};
 use std::fs;
 use std::process::Command;
@@ -171,7 +171,7 @@ fn main() {
                 "breakdown": {"rust": rust_p, "python": py_p},
                 "command": "cargo test --release; python3 tests/test_engine.py"},
             "coverage": {"value": cov, "kind": "CODE",
-                "label": "Rust line coverage % (cargo-llvm-cov) of the eas library; src/bin CLIs excluded",
+                "label": "Rust line coverage % (cargo-llvm-cov) of the eaw library; src/bin CLIs excluded",
                 "command": "cargo llvm-cov --summary-only --ignore-filename-regex src/bin"},
             "loc_rust": {"value": loc_rust, "kind": "CODE", "command": "cargo run --release --bin metrics"},
         }

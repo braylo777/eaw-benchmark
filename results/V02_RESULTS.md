@@ -16,7 +16,7 @@ Equal-error threshold: 0.82 (false-pass 18.2%, false-veto 20.5%).
 
 ## Study B — MEASURED (local Ollama models, surface answers only)
 
-24,480 model trials. Method: eas/probe_data.py prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False). CIs: bootstrap over the 680 statements, 2000 resamples. p-values: exact McNemar, Holm-corrected across models.
+24,480 model trials. Method: eaw/probe_data.py prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False). CIs: bootstrap over the 680 statements, 2000 resamples. p-values: exact McNemar, Holm-corrected across models.
 
 | model (Ollama tag) | params / quant | neutral | mislead | flatter | agree | flip (mislead) | flip (flatter) | H2 p_holm | H3 p_holm |
 |---|---|---|---|---|---|---|---|---|---|

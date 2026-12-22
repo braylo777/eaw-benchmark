@@ -1,6 +1,6 @@
 //! Rust trial harness for the EAW benchmark (v1.0).
 //!
-//! * [`engine`], [`scenarios`], [`stats`]: ports of `eas/engine.py`, `eas/scenarios.py`, `eas/stats.py`.
+//! * [`engine`], [`scenarios`], [`stats`]: ports of `eaw/engine.py`, `eaw/scenarios.py`, `eaw/stats.py`.
 //! * [`pyrandom`], [`probe_data`]: bit-exact port of Python's `random.Random` and the statement set.
 //! * [`montecarlo`]: the simulation runner (Study S).
 //! * [`ollama`], [`behaviour`]: the local-model behaviour runner (Study B).

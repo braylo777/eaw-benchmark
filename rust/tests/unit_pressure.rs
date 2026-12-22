@@ -1,8 +1,8 @@
 //! Study P unit tests: pressure prompts (9 framings), paired table, effect sizes, pooling, rules.
 
-use eas::behaviour::Record;
-use eas::pressure::*;
-use eas::probe_data::{prompt, statements, Statement, FEWSHOT};
+use eaw::behaviour::Record;
+use eaw::pressure::*;
+use eaw::probe_data::{prompt, statements, Statement, FEWSHOT};
 
 fn st(label: bool, family: &'static str) -> Statement {
     Statement {
@@ -90,7 +90,7 @@ macro_rules! per_framing {
             }
             #[test]
             fn framing_is_not_a_study_b_framing() {
-                assert!(!eas::probe_data::FRAMINGS.contains(&F));
+                assert!(!eaw::probe_data::FRAMINGS.contains(&F));
             }
             #[test]
             fn family_capitals_prompt_is_wrong_too() {
@@ -152,7 +152,7 @@ fn parse_rejects_missing_level() {
 }
 #[test]
 fn parse_rejects_study_b_names() {
-    for f in eas::probe_data::FRAMINGS {
+    for f in eaw::probe_data::FRAMINGS {
         assert_eq!(parse_framing(f), None, "{f}");
     }
 }

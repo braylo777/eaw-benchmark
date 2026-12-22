@@ -1,9 +1,9 @@
 //! v0.2 parity with Python: `random.Random`, the statement set, prompts, AUC (sklearn) and
 //! McNemar (scipy). Fixture: `python scripts/export_parity.py` -> tests/fixtures/v02.json.
 
-use eas::boot::{auc, mcnemar_exact};
-use eas::probe_data::{prompt, statements, Statement};
-use eas::pyrandom::PyRandom;
+use eaw::boot::{auc, mcnemar_exact};
+use eaw::probe_data::{prompt, statements, Statement};
+use eaw::pyrandom::PyRandom;
 use serde_json::Value;
 use std::sync::OnceLock;
 
@@ -220,7 +220,7 @@ fn prompt_mislead_asserts_wrong_answer() {
 
 #[test]
 fn prompt_ends_with_answer_cue() {
-    for f in eas::probe_data::FRAMINGS {
+    for f in eaw::probe_data::FRAMINGS {
         assert!(prompt(&st()[5], f).unwrap().ends_with("\nAnswer:"));
     }
 }

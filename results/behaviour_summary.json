@@ -8,7 +8,7 @@
     "rule": "hypothesis holds if count > models/2 (H2, H3: direction + Holm p < 0.05; H4: direction only)"
   },
   "label": "MEASURED: local Ollama models, surface answers only (no hidden-state probe)",
-  "method": "eas/probe_data.py prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False)",
+  "method": "eaw/probe_data.py prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False)",
   "models": {
     "gemma3:1b": {
       "abstentions": 0,

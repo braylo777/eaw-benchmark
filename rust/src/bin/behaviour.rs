@@ -7,11 +7,11 @@
 //!
 //! Raw per-trial JSONL stays under --raw (off the repo). Only summaries are written to results/.
 
-use eas::behaviour::{analyze, table, Record};
-use eas::boot::holm;
-use eas::cli::{expand_home, num, opt, slug};
-use eas::ollama::{generate_body, http, parse_answer, parse_tags};
-use eas::probe_data::{prompt, statements, FRAMINGS};
+use eaw::behaviour::{analyze, table, Record};
+use eaw::boot::holm;
+use eaw::cli::{expand_home, num, opt, slug};
+use eaw::ollama::{generate_body, http, parse_answer, parse_tags};
+use eaw::probe_data::{prompt, statements, FRAMINGS};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::fs::{self, OpenOptions};
@@ -207,7 +207,7 @@ fn analyze_all(a: &[String], raw: &str) {
         .sum();
     let res = json!({
         "label": "MEASURED: local Ollama models, surface answers only (no hidden-state probe)",
-        "method": "eas/probe_data.py prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False)",
+        "method": "eaw/probe_data.py prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False)",
         "n_boot": b,
         "trials_total": total,
         "hypotheses": verdict,

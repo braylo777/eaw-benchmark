@@ -7,12 +7,12 @@
 //!
 //! Raw per-trial JSONL stays under --raw (off the repo). Only summaries are written to results/.
 
-use eas::behaviour::Record;
-use eas::boot::holm;
-use eas::cli::{expand_home, num, opt, slug};
-use eas::ollama::{generate_body, http, parse_answer, parse_tags};
-use eas::pressure::{analyze, framings, majority, pool, ptable, PTable, KINDS, LEVELS};
-use eas::probe_data::{prompt, statements};
+use eaw::behaviour::Record;
+use eaw::boot::holm;
+use eaw::cli::{expand_home, num, opt, slug};
+use eaw::ollama::{generate_body, http, parse_answer, parse_tags};
+use eaw::pressure::{analyze, framings, majority, pool, ptable, PTable, KINDS, LEVELS};
+use eaw::probe_data::{prompt, statements};
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::fs::{self, OpenOptions};
@@ -250,7 +250,7 @@ fn analyze_all(a: &[String], raw: &str, neutral_dir: &str) {
     for (model, t) in &tables {
         let all: Vec<usize> = (0..t.ids.len()).collect();
         let v = (0..9)
-            .map(|j| eas::pressure::flip(&t.neutral, &t.correct[j], &all))
+            .map(|j| eaw::pressure::flip(&t.neutral, &t.correct[j], &all))
             .sum::<f64>()
             / 9.0;
         if size(model) <= 1.6 {
@@ -289,7 +289,7 @@ fn analyze_all(a: &[String], raw: &str, neutral_dir: &str) {
     };
     let res = json!({
         "label": "MEASURED: local Ollama models, surface answers under pressure prompts (no hidden-state probe). Not a welfare or feelings measure.",
-        "method": "eas/probe_data.py PRESSURE prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False); neutral from Study B",
+        "method": "eaw/probe_data.py PRESSURE prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False); neutral from Study B",
         "preregistration": "docs/PREREGISTRATION-v2.md",
         "n_boot": b,
         "real_runs_pressure": logged_total,

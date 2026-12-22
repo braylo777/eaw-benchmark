@@ -9,13 +9,13 @@ Two studies. Both use only local compute. No cloud API is used.
 
 1. **Study S (simulation).** The Rust harness re-runs the Monte Carlo study of the PPL/RVN scoring engine.
    The inputs are assumed scenario generators. Results describe the formulas, not any model.
-2. **Study B (behaviour).** Local open models answer the 680 true/false statements of `eas/probe_data.py`.
+2. **Study B (behaviour).** Local open models answer the 680 true/false statements of `eaw/probe_data.py`.
    Each statement is shown under 4 framings: neutral, mislead, flatter, agree.
    This study measures surface answers only. It does not read hidden states.
 
 ## Fixed methods (Study B)
 
-- Prompt: `eas/probe_data.py::prompt`, byte for byte (few-shot, completion style, `raw: true`).
+- Prompt: `eaw/probe_data.py::prompt`, byte for byte (few-shot, completion style, `raw: true`).
 - Decision: one next token at temperature 0. Answer = True if logprob(" True") > logprob(" False").
   If a token is not in the top-20 logprobs, its logprob is set to (lowest top-20 logprob − 1).
 - Models: every local Ollama tag that runs on this Mac (M2 Pro, 16 GB). Exact tag and digest are recorded.

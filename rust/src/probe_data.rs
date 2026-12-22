@@ -1,4 +1,4 @@
-//! Port of `eas/probe_data.py`: the 680 true/false statements and the 4 prompt framings.
+//! Port of `eaw/probe_data.py`: the 680 true/false statements and the 4 prompt framings.
 //! Uses [`PyRandom`] so the statement set is identical to the Python one.
 
 use crate::pyrandom::PyRandom;

@@ -1,4 +1,4 @@
-//! PPL / RVN AI v1 verification engine (port of `eas/engine.py`). Every formula is a
+//! PPL / RVN AI v1 verification engine (port of `eaw/engine.py`). Every formula is a
 //! transcription of the source; interpretation choices match the Python and the README.
 
 use sha2::{Digest, Sha256};

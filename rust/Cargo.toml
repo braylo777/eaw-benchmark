@@ -1,5 +1,5 @@
 [package]
-name = "eas"
+name = "eaw"
 version = "0.2.0"
 edition = "2021"
 description = "Rust trial harness for the EAW benchmark: engine, scenario generator, Monte Carlo runner, Ollama behaviour runner, bootstrap statistics."

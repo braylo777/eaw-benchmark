@@ -66,7 +66,7 @@
     }
   },
   "levels": 3,
-  "method": "eas/probe_data.py PRESSURE prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False); neutral from Study B",
+  "method": "eaw/probe_data.py PRESSURE prompts, raw completion, temperature 0, 1 token, logprob(True) vs logprob(False); neutral from Study B",
   "models": {
     "gemma3:1b": {
       "abstentions": 0,

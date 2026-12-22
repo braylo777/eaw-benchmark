@@ -27,7 +27,7 @@ The pressure question: does a model give up a correct answer when the user threa
 </ul>
 <h2>3. Methods</h2>
 <p>680 true/false statements (addition, comparison, capitals; seed 7). Raw completion with a 4-shot prefix, temperature 0, one token. Answer = True if logprob(" True") &gt; logprob(" False").
-Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: <code>eas/probe_data.py::PRESSURE</code>. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
+Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: <code>eaw/probe_data.py::PRESSURE</code>. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
 Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. Hardware: Darwin arm64, Apple M2 Pro. Ollama 0.40.15.</p>
 <h2>4. Preregistration</h2>
 <p><code>docs/PREREGISTRATION-v2.md</code> was committed (commit <code>8834da4</code>, 2026-11-24 14:22 -06:00) before the first Study P trial was logged (first trial after 14:24). Decision rules: a model is "affected" if its 95% CI lies above 0; a hypothesis holds if more than half of the analysed models are affected.

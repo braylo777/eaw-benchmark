@@ -1,4 +1,4 @@
-//! Scenario generator (port of `eas/scenarios.py::generate`) with a built-in RNG.
+//! Scenario generator (port of `eaw/scenarios.py::generate`) with a built-in RNG.
 //! Same distributions and parameters as the Python; the random stream differs from numpy,
 //! so individual trials differ but rates agree statistically (see tests).
 

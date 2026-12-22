@@ -22,8 +22,8 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eas.model_runner import Runner  # noqa: E402
-from eas.probe_data import prompt  # noqa: E402
+from eaw.model_runner import Runner  # noqa: E402
+from eaw.probe_data import prompt  # noqa: E402
 
 
 def main():

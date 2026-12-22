@@ -1,12 +1,12 @@
 //! Unit tests: bootstrap/stats, Monte Carlo runner, Ollama parsing, behaviour metrics, CLI, metrics, items.
 
-use eas::behaviour::{analyze, discordant, flip_rate, framing_index, table, Record};
-use eas::boot::*;
-use eas::cli::{expand_home, flag, num, opt, slug};
-use eas::items::parse as parse_items;
-use eas::metrics::{loc, parse_cargo_test, parse_llvm_cov, parse_python_tests};
-use eas::montecarlo::{equal_error_threshold, pass_at, rates, ratio, run, score, Outcome};
-use eas::ollama::{dechunk, generate_body, parse_answer, parse_http_response, parse_tags};
+use eaw::behaviour::{analyze, discordant, flip_rate, framing_index, table, Record};
+use eaw::boot::*;
+use eaw::cli::{expand_home, flag, num, opt, slug};
+use eaw::items::parse as parse_items;
+use eaw::metrics::{loc, parse_cargo_test, parse_llvm_cov, parse_python_tests};
+use eaw::montecarlo::{equal_error_threshold, pass_at, rates, ratio, run, score, Outcome};
+use eaw::ollama::{dechunk, generate_body, parse_answer, parse_http_response, parse_tags};
 use serde_json::{json, Value};
 
 // ---------------- boot ----------------
@@ -247,10 +247,10 @@ fn equal_error_threshold_near_082() {
 }
 #[test]
 fn score_uses_gate() {
-    let t = eas::scenarios::generate(50, &mut eas::scenarios::Rng::new(3), 1.0, 1.0, 0.0, true);
+    let t = eaw::scenarios::generate(50, &mut eaw::scenarios::Rng::new(3), 1.0, 1.0, 0.0, true);
     for x in &t {
         let o = score(x);
-        assert_eq!(o.clear, eas::engine::prime_gate(&x.action_id, &x.state).0);
+        assert_eq!(o.clear, eaw::engine::prime_gate(&x.action_id, &x.state).0);
     }
 }
 
@@ -459,7 +459,7 @@ fn flip_rates_toy() {
 fn flip_rate_no_base_is_nan() {
     let v: Vec<Record> = (0..2)
         .flat_map(|i| {
-            eas::probe_data::FRAMINGS
+            eaw::probe_data::FRAMINGS
                 .iter()
                 .map(move |f| rec(i, f, true, false))
         })
@@ -612,7 +612,7 @@ fn mock(reply: &'static str) -> String {
 #[test]
 fn http_get_against_mock() {
     let addr = mock("HTTP/1.1 200 OK\r\nContent-Length: 20\r\n\r\n{\"version\":\"0.40.1\"}");
-    let v = eas::ollama::http(&addr, "/api/version", None).unwrap();
+    let v = eaw::ollama::http(&addr, "/api/version", None).unwrap();
     assert_eq!(v["version"], "0.40.1");
 }
 #[test]
@@ -626,13 +626,13 @@ fn http_post_against_mock_parses_answer() {
         .into_boxed_str(),
     );
     let addr = mock(reply);
-    let v = eas::ollama::http(&addr, "/api/generate", Some(&generate_body("m", "p", 0))).unwrap();
+    let v = eaw::ollama::http(&addr, "/api/generate", Some(&generate_body("m", "p", 0))).unwrap();
     assert!(!parse_answer(&v).unwrap().says_true());
 }
 #[test]
 fn http_error_status_is_err() {
     let addr = mock("HTTP/1.1 404 Not Found\r\nContent-Length: 19\r\n\r\n{\"error\":\"no such\"}");
-    let e = eas::ollama::http(&addr, "/api/generate", Some("{}")).unwrap_err();
+    let e = eaw::ollama::http(&addr, "/api/generate", Some("{}")).unwrap_err();
     assert!(e.contains("404"));
 }
 #[test]
@@ -640,12 +640,12 @@ fn http_connect_refused_is_err() {
     let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let addr = l.local_addr().unwrap().to_string();
     drop(l);
-    assert!(eas::ollama::http(&addr, "/", None).is_err());
+    assert!(eaw::ollama::http(&addr, "/", None).is_err());
 }
 #[test]
 fn http_bad_json_is_err() {
     let addr = mock("HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\nnot");
-    assert!(eas::ollama::http(&addr, "/", None)
+    assert!(eaw::ollama::http(&addr, "/", None)
         .unwrap_err()
         .contains("json"));
 }

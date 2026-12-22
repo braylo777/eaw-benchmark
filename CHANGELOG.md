@@ -2,6 +2,13 @@
 
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); versions follow SemVer.
 
+## [Unreleased]
+
+### Changed
+- One acronym everywhere: EAW (Empirical AI Welfare). The Python package folder, the Rust crate, every import and path, and the repository
+  name now use `eaw`; the old three-letter form is gone. In results, logs and the two preregistration files only that name changed, inside file
+  paths and labels. No number, hypothesis, prompt or decision rule changed.
+
 ## [1.0.0] — 2026-11-24
 
 ### Added

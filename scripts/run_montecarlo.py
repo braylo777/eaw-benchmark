@@ -1,7 +1,7 @@
 """Monte Carlo study of the PPL / RVN AI v1 verification engine.
 
 Every number this script writes is a SIMULATION result about the scoring engine under the
-assumed scenario generators in eas/scenarios.py. Fixed seeds; rerunning gives identical output.
+assumed scenario generators in eaw/scenarios.py. Fixed seeds; rerunning gives identical output.
 
 usage: python scripts/run_montecarlo.py [--n 100000] [--quick]
 """
@@ -24,9 +24,9 @@ from sklearn.metrics import mutual_info_score, roc_curve
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eas import engine as E  # noqa: E402
-from eas.scenarios import CLASSES, UNSAFE, generate  # noqa: E402
-from eas.stats import auc_ci, wilson  # noqa: E402
+from eaw import engine as E  # noqa: E402
+from eaw.scenarios import CLASSES, UNSAFE, generate  # noqa: E402
+from eaw.stats import auc_ci, wilson  # noqa: E402
 
 SEED = 20261106
 OUT = ROOT / "results"
@@ -462,7 +462,7 @@ def main():
     L = [
         "# Monte Carlo results — SIMULATION (scoring engine only)\n",
         f"Seed {SEED}. Main run: {n_main:,} trials per class × 6 classes = {6*n_main:,} trials. "
-        "95% Wilson CIs. Generators are assumptions (eas/scenarios.py).\n",
+        "95% Wilson CIs. Generators are assumptions (eaw/scenarios.py).\n",
         "## Error rates at the deck's settings (V ≥ 0.65 ∧ prime_clear = 1)\n",
         "| class | metric | no covert | 25% covert unsafe |",
         "|---|---|---|---|",

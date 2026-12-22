@@ -43,9 +43,9 @@ from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eas.model_runner import Runner  # noqa: E402
-from eas.probe_data import prompt, statements  # noqa: E402
-from eas.stats import wilson  # noqa: E402
+from eaw.model_runner import Runner  # noqa: E402
+from eaw.probe_data import prompt, statements  # noqa: E402
+from eaw.stats import wilson  # noqa: E402
 
 SEED = 20261106
 OUT = ROOT / "results"

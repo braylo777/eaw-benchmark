@@ -1,8 +1,8 @@
 //! Parity with the Python engine. Fixture: `python scripts/export_parity.py`.
 
-use eas::engine::{self as E, History};
-use eas::scenarios::{generate, Rng};
-use eas::stats::wilson;
+use eaw::engine::{self as E, History};
+use eaw::scenarios::{generate, Rng};
+use eaw::stats::wilson;
 use serde_json::Value;
 
 fn fx() -> Value {

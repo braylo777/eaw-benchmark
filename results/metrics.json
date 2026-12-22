@@ -6,7 +6,7 @@
     "coverage": {
       "command": "cargo llvm-cov --summary-only --ignore-filename-regex src/bin",
       "kind": "CODE",
-      "label": "Rust line coverage % (cargo-llvm-cov) of the eas library; src/bin CLIs excluded",
+      "label": "Rust line coverage % (cargo-llvm-cov) of the eaw library; src/bin CLIs excluded",
       "value": 98.32451499118166
     },
     "false_pass_real": {

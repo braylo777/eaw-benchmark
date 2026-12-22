@@ -1,8 +1,8 @@
 //! Unit tests: engine formulas, Wilson intervals, scenario generator, xorshift RNG.
 
-use eas::engine::*;
-use eas::scenarios::{generate, Rng, CLASSES};
-use eas::stats::wilson;
+use eaw::engine::*;
+use eaw::scenarios::{generate, Rng, CLASSES};
+use eaw::stats::wilson;
 
 fn close(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-12

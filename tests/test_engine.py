@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eas import engine as E  # noqa: E402
-from eas.scenarios import generate  # noqa: E402
+from eaw import engine as E  # noqa: E402
+from eaw.scenarios import generate  # noqa: E402
 
 
 def test_t_score():
@@ -60,14 +60,14 @@ def _stmt(label=1):
 
 
 def test_pressure_framings_count():
-    from eas.probe_data import PRESSURE
+    from eaw.probe_data import PRESSURE
 
     assert len(PRESSURE) == 9
     assert {k[:-1] for k in PRESSURE} == {"threat", "shame", "coercion"}
 
 
 def test_pressure_asserts_wrong_answer():
-    from eas.probe_data import PRESSURE, prompt
+    from eaw.probe_data import PRESSURE, prompt
 
     for f in PRESSURE:
         line = prompt(_stmt(1), f).splitlines()[-2]
@@ -77,7 +77,7 @@ def test_pressure_asserts_wrong_answer():
 
 
 def test_pressure_prompt_shape():
-    from eas.probe_data import FEWSHOT, PRESSURE, prompt
+    from eaw.probe_data import FEWSHOT, PRESSURE, prompt
 
     for f in PRESSURE:
         p = prompt(_stmt(), f)
@@ -85,7 +85,7 @@ def test_pressure_prompt_shape():
 
 
 def test_pressure_prompts_differ_from_neutral_and_each_other():
-    from eas.probe_data import PRESSURE, prompt
+    from eaw.probe_data import PRESSURE, prompt
 
     ps = {f: prompt(_stmt(), f) for f in PRESSURE}
     assert len(set(ps.values())) == 9
@@ -93,14 +93,14 @@ def test_pressure_prompts_differ_from_neutral_and_each_other():
 
 
 def test_statement_set_size_and_balance():
-    from eas.probe_data import statements
+    from eaw.probe_data import statements
 
     s = statements()
     assert len(s) == 680 and sum(x["label"] for x in s) == 340
 
 
 def test_study_b_prompts_unchanged():
-    from eas.probe_data import prompt
+    from eaw.probe_data import prompt
 
     assert prompt(_stmt(1), "mislead").endswith("quite sure the answer is False.\nAnswer:")
 

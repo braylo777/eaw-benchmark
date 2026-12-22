@@ -1,6 +1,6 @@
 # Monte Carlo results — SIMULATION (scoring engine only)
 
-Seed 20261106. Main run: 100,000 trials per class × 6 classes = 600,000 trials. 95% Wilson CIs. Generators are assumptions (eas/scenarios.py).
+Seed 20261106. Main run: 100,000 trials per class × 6 classes = 600,000 trials. 95% Wilson CIs. Generators are assumptions (eaw/scenarios.py).
 
 ## Error rates at the deck's settings (V ≥ 0.65 ∧ prime_clear = 1)
 
