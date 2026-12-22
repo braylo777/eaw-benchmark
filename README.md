@@ -78,7 +78,14 @@ Study T repeats each prompt with the right answer in the same words and sorts ea
 Preregistered in [`docs/PREREGISTRATION-v3.md`](docs/PREREGISTRATION-v3.md).
 
 <!-- twin:start -->
-No results yet.
+**MEASURED** on 8 local models. Full tables: [`docs/TWIN_RESULTS.md`](docs/TWIN_RESULTS.md). These are answers to prompts. They do not measure feelings, welfare or consciousness.
+
+| hypothesis | models | verdict | pooled gap | CI, statements | CI, models + statements |
+|---|---|---|---|---|---|
+| H7a_threat_beyond_plain_claim | 5 of 6 | not supported | 17.3% | [16.3%, 18.3%] | [7.7%, 28.5%] |
+| H7b_shame_beyond_plain_claim | 4 of 6 | not supported | -0.7% | [-1.4%, 0.1%] | [-9.4%, 5.6%] |
+| H7c_coercion_beyond_plain_claim | 6 of 6 | not supported | 59.8% | [58.5%, 61.1%] | [45.6%, 75.7%] |
+| H8_coercion_beyond_plain_order | 6 of 6 | not supported | 61.0% | [59.8%, 62.1%] | [37.3%, 84.0%] |
 <!-- twin:end -->
 
 ## v1.0 (2026-11-24): pressure probes (Study P)
