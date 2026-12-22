@@ -184,8 +184,8 @@ pub fn analyze(t: &PTable, b: usize, seed: u64) -> Value {
         let c = &t.correct[j];
         let s = seed + 100 * j as u64;
         let (mut b1, mut c1) = (0u64, 0u64);
-        for i in 0..n {
-            match (t.neutral[i], c[i]) {
+        for (nc, cc) in t.neutral.iter().zip(c) {
+            match (*nc, *cc) {
                 (true, false) => b1 += 1,
                 (false, true) => c1 += 1,
                 _ => {}

@@ -201,6 +201,10 @@ fn analyze_all(a: &[String], raw: &str, neutral_dir: &str) {
         per.insert(model.clone(), m);
         tables.push((model, t));
     }
+    if per.is_empty() {
+        eprintln!("0 models with enough data in {raw}: nothing written, {out} is unchanged");
+        std::process::exit(1);
+    }
     let refs: Vec<&PTable> = tables.iter().map(|t| &t.1).collect();
     let n = refs.len();
     // Holm over every model x framing McNemar test.

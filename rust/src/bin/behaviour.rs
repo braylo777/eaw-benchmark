@@ -169,6 +169,10 @@ fn analyze_all(a: &[String], raw: &str) {
         m["meta"] = meta[&model].clone();
         per.insert(model, m);
     }
+    if per.is_empty() {
+        eprintln!("0 models with enough data in {raw}: nothing written, {out} is unchanged");
+        std::process::exit(1);
+    }
     let names: Vec<String> = per.keys().cloned().collect();
     for h in [
         "H2_neutral_vs_flatter",
