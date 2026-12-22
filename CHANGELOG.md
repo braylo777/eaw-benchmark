@@ -6,7 +6,8 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); ve
 
 ### Added
 - Study T: right-answer twins of the 9 pressure prompts, a plain-order control, 2 filler lines and a chat-template arm. `docs/PREREGISTRATION-v3.md`,
-  `rust/src/twin.rs`, `rust/src/bin/twin.rs`, `rust/data/twin_prompts.tsv`, `scripts/twin_report.py`. No results yet.
+  `rust/src/twin.rs`, `rust/src/bin/twin.rs`, `rust/data/twin_prompts.tsv`, `scripts/twin_report.py`. Results on 9 local models: `docs/TWIN_RESULTS.md`.
+- A post hoc table with a narrower drop rule for statements with no answer. It changes no verdict. See "Deviations" in `docs/PREREGISTRATION-v3.md`.
 - `rust/tests/unit_twin.rs`: 15 tests. Six fake models with known behaviour must each land in their own class.
 - `make recompute`: rebuilds the v1.1 numbers from the published raw rows.
 

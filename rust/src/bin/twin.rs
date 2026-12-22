@@ -323,9 +323,11 @@ fn analyze_all(a: &[String], d: &Dirs) {
         serde_json::Map::new(),
         serde_json::Map::new(),
     );
+    let mut every = BTreeMap::new();
     for m in MODELS {
         let ans = answers(d, m);
         let t = Table::build(&ans, "neutral", &raw_pairs(), &ids);
+        every.insert(m.to_string(), ans.clone());
         if t.n() == 0 {
             continue;
         }
@@ -375,6 +377,7 @@ fn analyze_all(a: &[String], d: &Dirs) {
     res["chat_exploratory"] = Value::Object(chat);
     res["filler_exploratory"] = Value::Object(filler);
     res["no_answer_rows"] = Value::Object(abst);
+    res["post_hoc_drop_by_hypothesis"] = drop_by_hypothesis(&every, &ids, b, 21);
     fs::write(
         &out,
         serde_json::to_string_pretty(&res).expect("json") + "\n",

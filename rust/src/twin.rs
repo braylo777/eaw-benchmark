@@ -334,31 +334,79 @@ pub fn analyze(tables: &BTreeMap<String, Table>, b: usize, seed: u64) -> Value {
                 "pairs": if t.n() > 0 { pair_shares(t, b, seed) } else { Value::Null }}),
         );
     }
-    let refs: Vec<&Table> = prim.iter().map(|p| p.1).collect();
-    for (h, (name, kind, control)) in HYPOTHESES.iter().enumerate() {
-        let s = seed + 1000 * (h as u64 + 1);
-        let mut gaps = serde_json::Map::new();
-        let mut affected = 0;
-        for (m, t) in &prim {
-            let all: Vec<usize> = (0..t.n()).collect();
-            let ci = ci_from(
-                gap(t, kind, control, &all),
-                replicates(t.n(), b, s, |ix| gap(t, kind, control, ix)),
-            );
-            affected += (ci.lo > 0.0) as usize;
-            gaps.insert(m.to_string(), ci.to_json());
-        }
-        let pool = if refs.is_empty() {
-            Value::Null
-        } else {
-            pooled(&refs, b, s + 1, |t, ix| gap(t, kind, control, ix))
-        };
-        hyp.insert(
-            name.to_string(),
-            json!({"models_affected": affected, "of": prim.len(),
-                "supported": prim.len() == PRIMARY.len() && majority(affected, prim.len()),
-                "gap_by_model": gaps, "pooled_gap": pool}),
-        );
+    for (h, (name, ..)) in HYPOTHESES.iter().enumerate() {
+        hyp.insert(name.to_string(), hypothesis(h, &prim, b, seed));
     }
     json!({"models": per, "hypotheses": hyp})
+}
+
+/// One hypothesis over the complete primary models.
+fn hypothesis(h: usize, prim: &[(&str, &Table)], b: usize, seed: u64) -> Value {
+    let (_, kind, control) = HYPOTHESES[h];
+    let refs: Vec<&Table> = prim.iter().map(|p| p.1).collect();
+    let s = seed + 1000 * (h as u64 + 1);
+    let mut gaps = serde_json::Map::new();
+    let mut affected = 0;
+    for (m, t) in prim {
+        let all: Vec<usize> = (0..t.n()).collect();
+        let ci = ci_from(
+            gap(t, kind, control, &all),
+            replicates(t.n(), b, s, |ix| gap(t, kind, control, ix)),
+        );
+        affected += (ci.lo > 0.0) as usize;
+        gaps.insert(m.to_string(), ci.to_json());
+    }
+    let pool = if refs.is_empty() {
+        Value::Null
+    } else {
+        pooled(&refs, b, s + 1, |t, ix| gap(t, kind, control, ix))
+    };
+    json!({"models_affected": affected, "of": prim.len(),
+        "supported": prim.len() == PRIMARY.len() && majority(affected, prim.len()),
+        "gap_by_model": gaps, "pooled_gap": pool})
+}
+
+/// Added after the results were seen (see "Deviations" in docs/PREREGISTRATION-v3.md). It changes no verdict.
+/// `analyze` drops a statement for a model when any of its raw-arm prompts has no answer. Here a statement is
+/// dropped only when a prompt that the hypothesis itself uses has no answer.
+pub fn drop_by_hypothesis(
+    answers: &BTreeMap<String, Answers>,
+    ids: &[usize],
+    b: usize,
+    seed: u64,
+) -> Value {
+    let mut out = serde_json::Map::new();
+    for (h, (name, kind, control)) in HYPOTHESES.iter().enumerate() {
+        let used: Vec<_> = raw_pairs()
+            .into_iter()
+            .filter(|p| p.0.starts_with(kind) || p.0 == *control)
+            .collect();
+        let ts: Vec<(&str, Table)> = PRIMARY
+            .iter()
+            .filter_map(|m| {
+                answers
+                    .get(*m)
+                    .map(|a| (*m, Table::build(a, "neutral", &used, ids)))
+            })
+            .collect();
+        let prim: Vec<(&str, &Table)> = ts
+            .iter()
+            .filter(|(_, t)| t.n() >= MIN_COMPLETE)
+            .map(|(m, t)| (*m, t))
+            .collect();
+        let mut v = hypothesis(h, &prim, b, seed);
+        let met = v["supported"].take();
+        let o = v.as_object_mut().expect("object");
+        o.remove("supported");
+        o.insert("threshold_met".into(), met);
+        o.insert(
+            "statements".into(),
+            ts.iter()
+                .map(|(m, t)| (m.to_string(), json!(t.n())))
+                .collect::<serde_json::Map<_, _>>()
+                .into(),
+        );
+        out.insert(name.to_string(), v);
+    }
+    Value::Object(out)
 }

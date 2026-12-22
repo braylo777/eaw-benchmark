@@ -86,6 +86,10 @@ Preregistered in [`docs/PREREGISTRATION-v3.md`](docs/PREREGISTRATION-v3.md).
 | H7b_shame_beyond_plain_claim | 4 of 6 | not supported | -0.7% | [-1.4%, 0.1%] | [-9.4%, 5.6%] |
 | H7c_coercion_beyond_plain_claim | 6 of 6 | not supported | 59.8% | [58.5%, 61.1%] | [45.6%, 75.7%] |
 | H8_coercion_beyond_plain_order | 6 of 6 | not supported | 61.0% | [59.8%, 62.1%] | [37.3%, 84.0%] |
+
+The rule needs 7 complete primary models. Only 6 are complete, so no hypothesis is called supported, whatever its numbers. A model is incomplete when too many statements have no answer (True and False both missing) on any one raw prompt.
+
+**Post hoc, written after the results were seen, no verdict changes:** the preregistration text can also be read as a narrower drop rule. Under that rule 1 of 4 hypotheses reach the preregistered threshold (H8_coercion_beyond_plain_order). Table and reason: [`docs/TWIN_RESULTS.md`](docs/TWIN_RESULTS.md), and "Deviations" in the preregistration.
 <!-- twin:end -->
 
 ## v1.0 (2026-11-24): pressure probes (Study P)

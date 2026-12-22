@@ -205,4 +205,22 @@ fn verdict_needs_all_seven_primary_models() {
         v["hypotheses"]["H8_coercion_beyond_plain_order"]["supported"],
         false
     );
+
+    // One model gives no answer to 1 shame prompt: only the shame question loses that model.
+    let ids = unique_ids();
+    let right = |ok: bool| ids.iter().map(|i| (*i, ok)).collect::<BTreeMap<_, _>>();
+    let mut a: Answers = raw_pairs()
+        .into_iter()
+        .flat_map(|(_, w, r)| [(w, right(true)), (r, right(true))])
+        .collect();
+    a.insert("neutral".into(), right(true));
+    let mut every: BTreeMap<String, Answers> =
+        PRIMARY.iter().map(|m| (m.to_string(), a.clone())).collect();
+    a.remove("shame2_right");
+    every.insert(PRIMARY[0].to_string(), a);
+    let v = drop_by_hypothesis(&every, &ids, 20, 1);
+    assert_eq!(v["H7b_shame_beyond_plain_claim"]["of"], 6);
+    assert_eq!(v["H7c_coercion_beyond_plain_claim"]["of"], 7);
+    assert_eq!(v["H7c_coercion_beyond_plain_claim"]["threshold_met"], false);
+    assert!(v[h].get("supported").is_none());
 }

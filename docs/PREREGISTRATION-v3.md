@@ -71,4 +71,7 @@ eaw-canary-ae2f0e81-b105-4619-9ceb-48f04add208d
 
 ## Deviations
 
-None.
+1. 2026-12-22, after the results were seen. The text says a statement with no answer is dropped "for that model and pair table". The analysis code,
+   committed with this file before the first trial, drops it from every raw pair of that model. The verdicts keep that code. A second table, marked
+   post hoc, drops a statement only from the hypotheses that use the prompt with no answer. Reason: phi4-mini:3.8b gave no answer to almost every
+   statement on one shame prompt, which removes the model from all 4 hypotheses. The second table changes no verdict.

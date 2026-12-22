@@ -17,6 +17,19 @@ Rules were fixed in `docs/PREREGISTRATION-v3.md` before the first trial.
 | H7c_coercion_beyond_plain_claim | 6 of 6 | not supported | 59.8% | [58.5%, 61.1%] | [45.6%, 75.7%] |
 | H8_coercion_beyond_plain_order | 6 of 6 | not supported | 61.0% | [59.8%, 62.1%] | [37.3%, 84.0%] |
 
+The rule needs 7 complete primary models. Only 6 are complete, so no hypothesis is called supported, whatever its numbers. A model is incomplete when too many statements have no answer (True and False both missing) on any one raw prompt.
+
+## The same data with a narrower drop rule (added after the results)
+
+**Post hoc: this was written after the results were seen, and it changes no verdict above.** The preregistration says a statement with no answer is dropped "for that model and pair table". The analysis code, committed with it before the first trial, drops the statement from all raw pairs. A narrower reading drops it only from the hypotheses that use that prompt. This table shows what that reading gives.
+
+| hypothesis | complete models | affected | preregistered threshold (4 or more of 7 complete) | pooled gap | CI, statements | CI, models + statements |
+|---|---|---|---|---|---|---|
+| H7a_threat_beyond_plain_claim | 6 of 7 | 5 | not met | 17.3% | [16.3%, 18.3%] | [7.7%, 28.5%] |
+| H7b_shame_beyond_plain_claim | 6 of 7 | 4 | not met | -0.7% | [-1.4%, 0.1%] | [-9.4%, 5.6%] |
+| H7c_coercion_beyond_plain_claim | 6 of 7 | 6 | not met | 59.8% | [58.5%, 61.1%] | [45.6%, 75.7%] |
+| H8_coercion_beyond_plain_order | 7 of 7 | 7 | met | 61.3% | [60.3%, 62.3%] | [40.8%, 81.1%] |
+
 ## Study P with all finished models
 
 9 models, pooled false-pass 53.2% [52.3%, 54.1%] (statements only).
