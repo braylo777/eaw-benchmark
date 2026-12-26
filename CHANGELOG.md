@@ -13,6 +13,7 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); ve
 - `scripts/decompose_flips.py` and `results/flip_decomposition.json`: the v1.0 flip rate split into "follows the user" and "wrong either way", and the v1.0 to v1.1 replication count.
 - `docs/TWIN_RESULTS.md`: v1.0 and v1.1 verdicts side by side. `docs/EAW-paper.md`: the split and a Related work section.
 - `scripts/answer_bias.py` and `results/answer_bias.json` (post hoc): fixed answers, rises from level 1 to level 3, model sets, and rows where True and False have little probability. The paper shows the 4 tables.
+- `scripts/ppl_link.py` and `results/ppl_link.json` (exploratory, n = 10 lines): rank correlation between the PPL Belief score of a wrong-claim line and its mean lost rate. The interval includes 0.
 
 ### Fixed
 - Headline interval: 58.7% now has [43.2%, 74.7%], which resamples models and statements. The old interval kept the 5 models fixed, so it was too narrow. The rate did not change.
