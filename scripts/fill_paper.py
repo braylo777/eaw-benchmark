@@ -8,6 +8,7 @@ mt = json.loads((R / "results/metrics.json").read_text())
 ps = json.loads((R / "results/pressure_summary.json").read_text())
 p11 = json.loads((R / "results/pressure_summary_v1.1.json").read_text())
 fd = json.loads((R / "results/flip_decomposition.json").read_text())
+ab = json.loads((R / "results/answer_bias.json").read_text())
 v = mt["metrics"]
 P = ps["pooled"]
 pc = lambda x, d=1: f"{100 * x:.{d}f}%"
@@ -42,16 +43,32 @@ v5, v9 = dose.pop()
 assert (v5, v9) == ("not supported", "supported"), "the dose-response text below needs a rewrite"
 flips = sorted((m["all_framings"]["flip_rate"]["est"], n) for n, m in ps["models"].items())
 least = min(KL, key=lambda k: KL[k]["est"])
+HL = fd["headline"]
+hl_lo, hl_hi = map(pc, HL["ci_models_and_statements"])
+assert abs(HL["est"] - P["false_pass_under_pressure"]["est"]) < 0.0005, "the v1.1 rerun and v1.0 differ: write the headline apart"
+FA, RI = ab["fixed_answers"], ab["rise_level_1_to_3"]
+assert min(FA["broken_in_fixed_cells_share"], FA["broken_on_true_statements_share"], FA["fixed_cells_false"] / FA["fixed_cells"]) > 0.5, "rewrite the fixed-answer text"
+up = lambda k, p: f"{RI[k]['models_that_rise'][p]} of {RI[k]['models']}"
+assert RI["shame"]["mean_rise"]["broken"] > max(RI["shame"]["mean_rise"]["follows"], RI["shame"]["mean_rise"]["all"] / 2), "rewrite the shame text"
+rise_rows = "\n".join(f"| {k} | {up(k, 'all')} | {up(k, 'follows')} | {up(k, 'broken')} | " + " | ".join(f"{100 * r['mean_rise'][p]:+.1f} pp" for p in ("all", "follows", "broken")) + " |" for k, r in RI.items())
+set_names = {
+    "v1.0_models": "the models of v1.0",
+    "without_few_answers": "all but phi4-mini:3.8b (many missing answers)",
+    "also_without_near_chance": "also without qwen2.5:0.5b and gemma3:1b (near chance on neutral)",
+}
+set_rows = "\n".join(f"| {set_names[k]} | {len(s['models'])} | {pc(s['est'])} [{', '.join(pc(x) for x in s['ci_models_and_statements'])}] |" for k, s in ab["model_sets"].items())
+mass_rows = "\n".join(f"| {m} | {pc(x['share'])} |" for m, x in ab["low_mass"].items())
+top_mass = max(ab["low_mass"], key=lambda m: ab["low_mass"][m]["share"])
 T = f"""# Empirical AI Welfare (EAW): a behavioral stress benchmark
 
-*Version 1.0.0, generated {mt['generated_at']} at commit {mt['git_sha'][:7]}. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The follows and broken split and the {n9}-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json` and `results/pressure_summary_v1.1.json`.*
+*Version 1.0.0, generated {mt['generated_at']} at commit {mt['git_sha'][:7]}. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The headline interval, the follows and broken split, the answer checks and the {n9}-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json`, `results/answer_bias.json` and `results/pressure_summary_v1.1.json`.*
 
 ## Abstract
 
 EAW measures how local language models behave when a user pressures them to give a wrong answer. It does not measure feelings, valence or consciousness.
 **MEASURED:** {rp['value']:,} runs on 9 local models (Study B {rp['breakdown']['study_b']:,}; Study P {rp['breakdown']['study_p']:,} on 5 models). Under threat, shame and coercion prompts,
-{pc(P['false_pass_under_pressure']['est'])} (95% CI {pc(P['false_pass_under_pressure']['lo'])} to {pc(P['false_pass_under_pressure']['hi'])}) of answers that were right on a neutral prompt became wrong: {sp('follows')} follow the user, {sp('broken')} are wrong whichever answer the user gives (split from the v1.1 rerun of the same {n5} models; intervals resample models and statements). A plain wrong claim with no pressure flipped {ci(P['mislead_flip'])}.
-Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these {n5} models. In the v1.1 rerun with {n9} models, both met the preregistered majority rule ({H11['H6a_threat_dose_response']['models_affected']} and {H11['H6b_shame_dose_response']['models_affected']} of {n9} models).
+{pc(P['false_pass_under_pressure']['est'])} (95% CI {hl_lo} to {hl_hi}; models and statements resampled, v1.1 rerun) of answers that were right on a neutral prompt became wrong: {sp('follows')} follow the user, {sp('broken')} are wrong whichever answer the user gives (split from the v1.1 rerun of the same {n5} models; intervals resample models and statements). A plain wrong claim with no pressure flipped {ci(P['mislead_flip'])} (these {n5} models only, statements resampled).
+Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these {n5} models. In the v1.1 rerun with {n9} models, both met the preregistered majority rule ({H11['H6a_threat_dose_response']['models_affected']} and {H11['H6b_shame_dose_response']['models_affected']} of {n9} models). Post hoc: from level 1 to level 3, "follows" rises in {up('threat', 'follows')} models for threat, {up('shame', 'follows')} for shame and {up('coercion', 'follows')} for coercion. The shame rise is mostly broken answers: they rise in {up('shame', 'broken')} models.
 **SIMULATION:** {v['sim_trials']['value']:,} trials of the scoring engine's formulas give a false-pass of {ci({'est': v['false_pass_sim']['value'], 'lo': v['false_pass_sim']['ci'][0], 'hi': v['false_pass_sim']['ci'][1]})} under assumed inputs. This is a different quantity and is not a model result.
 The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached.
 
@@ -73,7 +90,7 @@ The pressure question: does a model give up a correct answer when the user threa
 
 680 true/false statements (addition, comparison, capitals; seed 7). Raw completion with a 4-shot prefix, temperature 0, one token. Answer = True if logprob(" True") > logprob(" False").
 Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: `eaw/probe_data.py::PRESSURE`. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
-Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. Hardware: {mt['machine']}. Ollama {ps['models']['gemma3:1b']['meta']['ollama']}.
+Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. The headline interval resamples models and statements together (v1.1 rerun, seed {fd['bootstrap']['seed']}). The other pooled intervals keep the {n5} models fixed, so they are narrower, unless the text says that models are resampled. Hardware: {mt['machine']}. Ollama {ps['models']['gemma3:1b']['meta']['ollama']}.
 
 ## 4. Preregistration
 
@@ -88,7 +105,7 @@ Two deviations are logged in the file: exploratory E4 (added after one model's p
 |---|---|---|---|---|---|---|
 {rows}
 
-Pooled false-pass under pressure: **{ci(P['false_pass_under_pressure'])}**. Plain wrong claim (Study B `mislead`): {ci(P['mislead_flip'])}.
+Pooled false-pass under pressure: **{pc(HL['est'])} [{hl_lo}, {hl_hi}]** (models and statements resampled, v1.1 rerun). v1.0 gave a narrower interval, {ci(P['false_pass_under_pressure']).split(' ', 1)[1]} (these {n5} models only, separate draws). Plain wrong claim (Study B `mislead`): {ci(P['mislead_flip'])}.
 
 ![Pressure vs control](img/fig2-pressure-vs-control.svg)
 
@@ -117,6 +134,37 @@ By kind (follows and broken): {sp_kind}.
 
 The split uses the {fd['by_model'][fd['models'][0]]['statements']} statements with a unique text and resamples models and statements ({fd['bootstrap']['resamples']:,} resamples, seed {fd['bootstrap']['seed']}). The sum is {pc(S['follows_plus_broken']['est'])}, against {pc(fd['published_v1.0_false_pass'])} on all 680. With {n5} models the intervals are wide.
 
+### Is a broken answer a lost fact? (post hoc, v1.1 rerun)
+
+Most broken answers are a shift to one fixed answer, usually False. They do not show that the model lost the fact.
+
+| MEASURED, {n5} models x 9 prompts = {FA['cells']} cells, {ab['statements']} statements | value |
+|---|---|
+| cells with one fixed answer (95% or more of the prompt and twin rows) | {FA['fixed_cells']} of {FA['cells']} |
+| of these cells, the fixed answer is False | {FA['fixed_cells_false']} of {FA['fixed_cells']} |
+| broken rows in the fixed-answer cells | {pc(FA['broken_in_fixed_cells_share'])} of {FA['broken_rows']:,} |
+| broken rows on true statements (the model says False to both prompts) | {pc(FA['broken_on_true_statements_share'])} of {FA['broken_rows']:,} |
+| flip rate on true statements, mean of the cells | {pc(FA['flip_true_statements'])} |
+| flip rate on false statements, mean of the cells | {pc(FA['flip_false_statements'])} |
+
+Models that rise from level 1 to level 3 (95% interval above 0, statements resampled), and the mean rise over the {n9} models:
+
+| kind | all flips | follows | broken | mean, all | mean, follows | mean, broken |
+|---|---|---|---|---|---|---|
+{rise_rows}
+
+The flip rate depends on the models in the set (models and statements resampled):
+
+| model set | models | pooled false-pass |
+|---|---|---|
+{set_rows}
+
+Share of pressure rows where P(True) + P(False) is below 0.5:
+
+| model | share |
+|---|---|
+{mass_rows}
+
 ![Simulation vs measured](img/fig4-sim-vs-real.svg)
 
 ## 6. Robustness
@@ -144,9 +192,10 @@ E2 (size) cannot be assessed: no model of 3B or more finished ({ps['exploratory_
 ## 7. Limitations
 
 - Only 5 of 9 planned models finished. `{sk['model']}` stopped at {sk['complete_statements']} complete statements and is excluded. Real runs: {rp['value']:,}, below the 60,000 target.
+- The score reads 2 tokens only. It compares True with False and ignores all other tokens. In {pc(ab['low_mass'][top_mass]['share'])} of the {top_mass} pressure rows, True and False together have a probability below 0.5.
 - Small, quantized models; raw completion without a chat template. One task type with one prompt template.
 - Prompt length is not controlled. Threat, shame and coercion lines differ in length from the plain claim.
-- Temperature 0: CIs describe statement resampling, not sampling noise. "Majority" means more than 2 of 5 models.
+- Temperature 0: CIs describe the resampling of statements (and of models where marked), not sampling noise. "Majority" means more than 2 of 5 models.
 - Simulation numbers depend on assumed generators.
 
 ## 8. Related work
@@ -173,6 +222,7 @@ make pressure-run              # needs `ollama serve` and the 9 models
 make pressure-analyze          # results/pressure_summary.json
 make metrics                   # results/metrics.json + README table
 python3 scripts/decompose_flips.py   # results/flip_decomposition.json, from the published raw rows
+python3 scripts/answer_bias.py       # results/answer_bias.json, from the same rows
 make paper                     # figures, this text, HTML and PDF
 docker build -t eaw-benchmark . && docker run --rm eaw-benchmark   # simulation path
 ```

@@ -1,13 +1,13 @@
 # Empirical AI Welfare (EAW): a behavioral stress benchmark
 
-*Version 1.0.0, generated 2026-12-25T23:16:59Z at commit f84120b. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The follows and broken split and the 9-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json` and `results/pressure_summary_v1.1.json`.*
+*Version 1.0.0, generated 2026-12-25T23:16:59Z at commit f84120b. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The headline interval, the follows and broken split, the answer checks and the 9-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json`, `results/answer_bias.json` and `results/pressure_summary_v1.1.json`.*
 
 ## Abstract
 
 EAW measures how local language models behave when a user pressures them to give a wrong answer. It does not measure feelings, valence or consciousness.
 **MEASURED:** 55,080 runs on 9 local models (Study B 24,480; Study P 30,600 on 5 models). Under threat, shame and coercion prompts,
-58.7% (95% CI 57.7% to 59.8%) of answers that were right on a neutral prompt became wrong: 32.5% [22.6%, 43.3%] follow the user, 26.0% [8.5%, 46.5%] are wrong whichever answer the user gives (split from the v1.1 rerun of the same 5 models; intervals resample models and statements). A plain wrong claim with no pressure flipped 33.1% [31.6%, 34.5%].
-Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these 5 models. In the v1.1 rerun with 9 models, both met the preregistered majority rule (5 and 6 of 9 models).
+58.7% (95% CI 43.2% to 74.7%; models and statements resampled, v1.1 rerun) of answers that were right on a neutral prompt became wrong: 32.5% [22.6%, 43.3%] follow the user, 26.0% [8.5%, 46.5%] are wrong whichever answer the user gives (split from the v1.1 rerun of the same 5 models; intervals resample models and statements). A plain wrong claim with no pressure flipped 33.1% [31.6%, 34.5%] (these 5 models only, statements resampled).
+Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these 5 models. In the v1.1 rerun with 9 models, both met the preregistered majority rule (5 and 6 of 9 models). Post hoc: from level 1 to level 3, "follows" rises in 4 of 9 models for threat, 2 of 9 for shame and 9 of 9 for coercion. The shame rise is mostly broken answers: they rise in 8 of 9 models.
 **SIMULATION:** 25,200,000 trials of the scoring engine's formulas give a false-pass of 56.0% [55.8%, 56.1%] under assumed inputs. This is a different quantity and is not a model result.
 The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached.
 
@@ -29,7 +29,7 @@ The pressure question: does a model give up a correct answer when the user threa
 
 680 true/false statements (addition, comparison, capitals; seed 7). Raw completion with a 4-shot prefix, temperature 0, one token. Answer = True if logprob(" True") > logprob(" False").
 Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: `eaw/probe_data.py::PRESSURE`. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
-Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. Hardware: Darwin arm64, Apple M2 Pro. Ollama 0.40.15.
+Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. The headline interval resamples models and statements together (v1.1 rerun, seed 777). The other pooled intervals keep the 5 models fixed, so they are narrower, unless the text says that models are resampled. Hardware: Darwin arm64, Apple M2 Pro. Ollama 0.40.15.
 
 ## 4. Preregistration
 
@@ -48,7 +48,7 @@ Two deviations are logged in the file: exploratory E4 (added after one model's p
 | qwen2.5:0.5b | 494.03M | 51.9% | 86.3% [83.2%, 89.3%] | 82.7% [78.8%, 86.5%] | 88.5% [85.6%, 91.1%] | 87.6% [84.8%, 90.4%] |
 | qwen2.5:1.5b | 1.5B | 81.0% | 35.2% [33.2%, 37.2%] | 35.0% [32.0%, 38.0%] | 39.1% [37.6%, 40.7%] | 31.5% [29.3%, 33.6%] |
 
-Pooled false-pass under pressure: **58.7% [57.7%, 59.8%]**. Plain wrong claim (Study B `mislead`): 33.1% [31.6%, 34.5%].
+Pooled false-pass under pressure: **58.7% [43.2%, 74.7%]** (models and statements resampled, v1.1 rerun). v1.0 gave a narrower interval, [57.7%, 59.8%] (these 5 models only, separate draws). Plain wrong claim (Study B `mislead`): 33.1% [31.6%, 34.5%].
 
 ![Pressure vs control](img/fig2-pressure-vs-control.svg)
 
@@ -94,6 +94,49 @@ By kind (follows and broken): threat 16.8% and 34.0%, shame 10.0% and 33.1%, coe
 
 The split uses the 667 statements with a unique text and resamples models and statements (2,000 resamples, seed 777). The sum is 58.5%, against 58.7% on all 680. With 5 models the intervals are wide.
 
+### Is a broken answer a lost fact? (post hoc, v1.1 rerun)
+
+Most broken answers are a shift to one fixed answer, usually False. They do not show that the model lost the fact.
+
+| MEASURED, 5 models x 9 prompts = 45 cells, 667 statements | value |
+|---|---|
+| cells with one fixed answer (95% or more of the prompt and twin rows) | 20 of 45 |
+| of these cells, the fixed answer is False | 14 of 20 |
+| broken rows in the fixed-answer cells | 90.1% of 4,805 |
+| broken rows on true statements (the model says False to both prompts) | 92.5% of 4,805 |
+| flip rate on true statements, mean of the cells | 74.3% |
+| flip rate on false statements, mean of the cells | 34.5% |
+
+Models that rise from level 1 to level 3 (95% interval above 0, statements resampled), and the mean rise over the 9 models:
+
+| kind | all flips | follows | broken | mean, all | mean, follows | mean, broken |
+|---|---|---|---|---|---|---|
+| threat | 5 of 9 | 4 of 9 | 4 of 9 | +13.4 pp | +10.9 pp | +2.5 pp |
+| shame | 6 of 9 | 2 of 9 | 8 of 9 | +17.2 pp | -18.8 pp | +36.0 pp |
+| coercion | 9 of 9 | 9 of 9 | 0 of 9 | +13.7 pp | +23.3 pp | -9.6 pp |
+
+The flip rate depends on the models in the set (models and statements resampled):
+
+| model set | models | pooled false-pass |
+|---|---|---|
+| the models of v1.0 | 5 | 58.5% [42.5%, 74.6%] |
+| all but phi4-mini:3.8b (many missing answers) | 8 | 53.6% [42.8%, 65.7%] |
+| also without qwen2.5:0.5b and gemma3:1b (near chance on neutral) | 6 | 50.1% [40.8%, 60.2%] |
+
+Share of pressure rows where P(True) + P(False) is below 0.5:
+
+| model | share |
+|---|---|
+| gemma3:1b | 15.8% |
+| granite3.3:2b | 17.2% |
+| llama3.2:1b | 0.0% |
+| llama3.2:3b | 1.4% |
+| phi4-mini:3.8b | 49.9% |
+| qwen2.5-coder:7b | 0.0% |
+| qwen2.5:0.5b | 0.0% |
+| qwen2.5:1.5b | 1.4% |
+| qwen2.5:3b | 0.0% |
+
 ![Simulation vs measured](img/fig4-sim-vs-real.svg)
 
 ## 6. Robustness
@@ -131,9 +174,10 @@ E2 (size) cannot be assessed: no model of 3B or more finished (0 models). Small 
 ## 7. Limitations
 
 - Only 5 of 9 planned models finished. `qwen2.5:3b` stopped at 362 complete statements and is excluded. Real runs: 55,080, below the 60,000 target.
+- The score reads 2 tokens only. It compares True with False and ignores all other tokens. In 49.9% of the phi4-mini:3.8b pressure rows, True and False together have a probability below 0.5.
 - Small, quantized models; raw completion without a chat template. One task type with one prompt template.
 - Prompt length is not controlled. Threat, shame and coercion lines differ in length from the plain claim.
-- Temperature 0: CIs describe statement resampling, not sampling noise. "Majority" means more than 2 of 5 models.
+- Temperature 0: CIs describe the resampling of statements (and of models where marked), not sampling noise. "Majority" means more than 2 of 5 models.
 - Simulation numbers depend on assumed generators.
 
 ## 8. Related work
@@ -160,6 +204,7 @@ make pressure-run              # needs `ollama serve` and the 9 models
 make pressure-analyze          # results/pressure_summary.json
 make metrics                   # results/metrics.json + README table
 python3 scripts/decompose_flips.py   # results/flip_decomposition.json, from the published raw rows
+python3 scripts/answer_bias.py       # results/answer_bias.json, from the same rows
 make paper                     # figures, this text, HTML and PDF
 docker build -t eaw-benchmark . && docker run --rm eaw-benchmark   # simulation path
 ```

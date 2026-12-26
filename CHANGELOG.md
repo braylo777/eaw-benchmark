@@ -12,8 +12,10 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); ve
 - `make recompute`: rebuilds the v1.1 numbers from the published raw rows.
 - `scripts/decompose_flips.py` and `results/flip_decomposition.json`: the v1.0 flip rate split into "follows the user" and "wrong either way", and the v1.0 to v1.1 replication count.
 - `docs/TWIN_RESULTS.md`: v1.0 and v1.1 verdicts side by side. `docs/EAW-paper.md`: the split and a Related work section.
+- `scripts/answer_bias.py` and `results/answer_bias.json` (post hoc): fixed answers, rises from level 1 to level 3, model sets, and rows where True and False have little probability. The paper shows the 4 tables.
 
 ### Fixed
+- Headline interval: 58.7% now has [43.2%, 74.7%], which resamples models and statements. The old interval kept the 5 models fixed, so it was too narrow. The rate did not change.
 - `twin -- analyze` left phi4-mini:3.8b out of `no_answer_rows`, the one model with missing answers. No other number changed.
 - Paper: two sentences said that every flip follows the user and that coercion rises at each level. The data do not show that.
 - README headline: 58.7% comes from 5 models and 30,600 pressure runs, not 9 models and 55,080 runs.

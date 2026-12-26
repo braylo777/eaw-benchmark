@@ -3,7 +3,7 @@
 [![ci](https://github.com/braylo777/eaw-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/braylo777/eaw-benchmark/actions/workflows/ci.yml)
 ![status: MEASURED](https://img.shields.io/badge/status-MEASURED-2b6cb0)
 
-**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. v1.0: 58.7% pooled false-pass on 5 local models (30,600 pressure runs), 35.2% to 86.3% by model.
+**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. v1.0: 58.7% [43.2%, 74.7%] pooled false-pass on 5 local models (30,600 pressure runs; the interval resamples models and statements in the v1.1 rerun), 35.2% to 86.3% by model.
 
 A reproducible, open stress test of the **Phonopsycholinguistics (PPL) / RVN AI v1 verification
 engine** described in B. M. Lopez, *Empirical AI Welfare & Phonopsycholinguistics* (2026 deck and
@@ -28,13 +28,13 @@ The repository name is `eaw-benchmark`. The benchmark is called EAW.
 |---|---|---|
 | Real model runs (MEASURED) | 55,080 | `cargo run --release --bin behaviour -- analyze; cargo run --release --bin pressure -- analyze` |
 | Simulation trials (SIMULATION) | 25,200,000 | `cargo run --release --bin montecarlo` |
-| False-pass under pressure (MEASURED, pooled) | 58.7% [57.7%, 59.8%] | `cargo run --release --bin pressure -- analyze` |
+| False-pass under pressure (MEASURED, pooled) | 58.7% [43.2%, 74.7%] | `python3 scripts/decompose_flips.py` |
 | False-pass of the scoring engine (SIMULATION) | 56.0% [55.8%, 56.1%] | `cargo run --release --bin montecarlo` |
 | Models | 11 | `cargo run --release --bin metrics` |
 | Tests (all passing) | 401 | `cargo test --release; python3 tests/test_engine.py` |
 | Rust line coverage | 98.3% | `cargo llvm-cov --summary-only --ignore-filename-regex src/bin` |
 
-Generated 2026-12-25T23:16:59Z at commit `f84120b` on Darwin arm64, Apple M2 Pro. Source: `results/metrics.json`.
+Generated 2026-12-25T23:16:59Z at commit `f84120b` on Darwin arm64, Apple M2 Pro. Source: `results/metrics.json`. The false-pass row under pressure comes from `results/flip_decomposition.json` (models and statements resampled, v1.1 rerun).
 <!-- numbers:end -->
 
 ## What welfare means here

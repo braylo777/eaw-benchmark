@@ -124,6 +124,7 @@ def test_no_answer_rows_cover_every_model():
 
 def test_flip_split_matches_raw_rows_and_adds_up():
     _script("decompose_flips.py")
+    _script("answer_bias.py")
     assert abs(_result("flip_decomposition.json")["difference_from_published"]) <= 0.005
 
 

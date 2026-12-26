@@ -193,7 +193,8 @@ def fig3(ps):
 
 def fig4(ps, mt):
     v = mt["metrics"]
-    sim, real = v["false_pass_sim"], v["false_pass_real"]
+    head = json.loads((ROOT / "results" / "flip_decomposition.json").read_text())["headline"]
+    sim, real = v["false_pass_sim"], {"value": head["est"], "ci": head["ci_models_and_statements"]}
     x0, x1, top, rowh = 250, 720, 100, 70
     b = [text(20, 28, "Simulation vs measured", 16, weight="bold")]
     b.append(
