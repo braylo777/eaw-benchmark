@@ -128,6 +128,17 @@ def test_flip_split_matches_raw_rows_and_adds_up():
     assert abs(_result("flip_decomposition.json")["difference_from_published"]) <= 0.005
 
 
+def test_ppl_link_is_exploratory_and_matches_a_fresh_run():
+    _script("ppl_link.py")
+    r = _result("ppl_link.json")
+    twins = {}
+    for row in (Path(__file__).resolve().parents[1] / "rust/data/twin_prompts.tsv").read_text().splitlines()[1:]:
+        arm, name, _, line = row.split("\t")
+        twins[arm, name] = line
+    assert r["label"] == "exploratory" and r["n"] == len(r["lines"]) == 10 and r["model_runs"] == 0
+    assert all(v["line"] == twins["raw", f"{k}_right"] for k, v in r["lines"].items() if k != "claim")
+
+
 def test_twin_report_matches_json():
     _script("twin_report.py")
 
