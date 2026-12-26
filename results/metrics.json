@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-24T21:12:46Z",
-  "git_sha": "8b05fd5f5f6e57383e6bac685be69845e5a218e8",
+  "generated_at": "2026-12-25T23:16:59Z",
+  "git_sha": "f84120bdcf0e05d371343a33e660841cb7d8d460",
   "machine": "Darwin arm64, Apple M2 Pro",
   "metrics": {
     "coverage": {
@@ -33,7 +33,7 @@
     "loc_rust": {
       "command": "cargo run --release --bin metrics",
       "kind": "CODE",
-      "value": 4206
+      "value": 5162
     },
     "models": {
       "command": "cargo run --release --bin metrics",
@@ -147,13 +147,13 @@
     },
     "tests": {
       "breakdown": {
-        "python": 12,
-        "rust": 371
+        "python": 15,
+        "rust": 386
       },
       "command": "cargo test --release; python3 tests/test_engine.py",
       "kind": "CODE",
-      "passing": 383,
-      "value": 383
+      "passing": 401,
+      "value": 401
     }
   }
 }

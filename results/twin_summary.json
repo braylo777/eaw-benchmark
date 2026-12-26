@@ -2902,6 +2902,10 @@
       "chat": 0,
       "raw": 0
     },
+    "phi4-mini:3.8b": {
+      "chat": 0,
+      "raw": 597
+    },
     "qwen2.5-coder:7b": {
       "chat": 0,
       "raw": 0

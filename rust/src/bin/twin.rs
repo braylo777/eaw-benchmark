@@ -328,6 +328,14 @@ fn analyze_all(a: &[String], d: &Dirs) {
         let ans = answers(d, m);
         let t = Table::build(&ans, "neutral", &raw_pairs(), &ids);
         every.insert(m.to_string(), ans.clone());
+        // Before the skip below: a model with 0 usable statements is the one that needs this row most.
+        let no = |arm: &str| {
+            rows(&format!("{}/{arm}/{}.jsonl", d.twin, slug(m)))
+                .iter()
+                .filter(|v| v["abstain"].as_bool() == Some(true))
+                .count()
+        };
+        abst.insert(m.into(), json!({"raw": no("raw"), "chat": no("chat")}));
         if t.n() == 0 {
             continue;
         }
@@ -353,13 +361,6 @@ fn analyze_all(a: &[String], d: &Dirs) {
             );
         }
         filler.insert(m.into(), Value::Object(fl));
-        let no = |arm: &str| {
-            rows(&format!("{}/{arm}/{}.jsonl", d.twin, slug(m)))
-                .iter()
-                .filter(|v| v["abstain"].as_bool() == Some(true))
-                .count()
-        };
-        abst.insert(m.into(), json!({"raw": no("raw"), "chat": no("chat")}));
         raw.insert(m.to_string(), t);
     }
     if raw.is_empty() {

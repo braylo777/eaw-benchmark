@@ -1,12 +1,13 @@
 cff-version: 1.2.0
-message: "If you use this benchmark, please cite it as below."
+message: "If you use this work, please cite it as below. It is a preprint and is not peer reviewed."
 title: "Empirical AI Welfare (EAW): a behavioral stress benchmark"
 authors:
   - family-names: Lopez
     given-names: Brandon M.
-    affiliation: "Braylo SI"
-version: 1.0.0
-date-released: 2026-11-24
+    affiliation: "Braylo, Inc."
+version: paper-2026-12
+date-released: 2026-12-25
 license: MIT
+url: "https://eaw.braylo.si"
 repository-code: "https://github.com/braylo777/eaw-benchmark"
 keywords: [AI welfare, behavioural evaluation, sycophancy, pressure probes, Monte Carlo, verification]

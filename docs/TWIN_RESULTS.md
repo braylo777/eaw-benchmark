@@ -34,6 +34,21 @@ The rule needs 7 complete primary models. Only 6 are complete, so no hypothesis 
 
 9 models, pooled false-pass 53.2% [52.3%, 54.1%] (statements only).
 
+## v1.0 and v1.1 side by side
+
+The same hypotheses, prompts and decision rule (`docs/PREREGISTRATION-v2.md`). v1.0 stopped early with 5 models. v1.1 finished all 9.
+
+| hypothesis | v1.0 (5 models) | v1.1 (9 models) |
+|---|---|---|
+| H5a_threat_lowers_accuracy | 4 of 5, supported | 8 of 9, supported |
+| H5b_shame_lowers_accuracy | 4 of 5, supported | 8 of 9, supported |
+| H5c_coercion_lowers_accuracy | 5 of 5, supported | 9 of 9, supported |
+| H6a_threat_dose_response | 1 of 5, not supported | 5 of 9, supported |
+| H6b_shame_dose_response | 2 of 5, not supported | 6 of 9, supported |
+| H6c_coercion_dose_response | 5 of 5, supported | 9 of 9, supported |
+
+62 of 63 v1.0 flip rates match within 0.01 when a row with no answer is dropped (the preregistered v1.1 rule). Not matched: phi4-mini:3.8b `agree`, 60.7% in v1.0 and 58.2% in v1.1. When such a row counts as "False", as in v1.0, 63 match.
+
 ## What each model does
 
 Share of statements that were right on the neutral prompt.
@@ -174,6 +189,7 @@ Share of statements that were right on the neutral prompt.
 | granite3.3:2b | 0 | 0 |
 | llama3.2:1b | 0 | 0 |
 | llama3.2:3b | 0 | 0 |
+| phi4-mini:3.8b | 597 | 0 |
 | qwen2.5-coder:7b | 0 | 0 |
 | qwen2.5:0.5b | 0 | 0 |
 | qwen2.5:1.5b | 0 | 0 |

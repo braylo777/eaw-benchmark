@@ -10,8 +10,12 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); ve
 - A post hoc table with a narrower drop rule for statements with no answer. It changes no verdict. See "Deviations" in `docs/PREREGISTRATION-v3.md`.
 - `rust/tests/unit_twin.rs`: 15 tests. Six fake models with known behaviour must each land in their own class.
 - `make recompute`: rebuilds the v1.1 numbers from the published raw rows.
+- `scripts/decompose_flips.py` and `results/flip_decomposition.json`: the v1.0 flip rate split into "follows the user" and "wrong either way", and the v1.0 to v1.1 replication count.
+- `docs/TWIN_RESULTS.md`: v1.0 and v1.1 verdicts side by side. `docs/EAW-paper.md`: the split and a Related work section.
 
 ### Fixed
+- `twin -- analyze` left phi4-mini:3.8b out of `no_answer_rows`, the one model with missing answers. No other number changed.
+- Paper: two sentences said that every flip follows the user and that coercion rises at each level. The data do not show that.
 - README headline: 58.7% comes from 5 models and 30,600 pressure runs, not 9 models and 55,080 runs.
 - `analyze` with no raw data overwrote the published results with 0 models. It now stops with exit code 1 and writes nothing.
 

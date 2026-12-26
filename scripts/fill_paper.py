@@ -6,6 +6,8 @@ from pathlib import Path
 R = Path(__file__).resolve().parents[1]
 mt = json.loads((R / "results/metrics.json").read_text())
 ps = json.loads((R / "results/pressure_summary.json").read_text())
+p11 = json.loads((R / "results/pressure_summary_v1.1.json").read_text())
+fd = json.loads((R / "results/flip_decomposition.json").read_text())
 v = mt["metrics"]
 P = ps["pooled"]
 pc = lambda x, d=1: f"{100 * x:.{d}f}%"
@@ -26,16 +28,30 @@ loo = "\n".join(f"| without {k} | {ci(c)} |" for k, c in ps["leave_one_model_out
 fam = "\n".join(f"| {k} | {ci(c)} |" for k, c in P["by_family"].items())
 rp = v["real_runs"]
 sk = ps["models_skipped"][0]
+S = fd["pooled"]
+sp = lambda k: f"{pc(S[k]['est'])} [{', '.join(pc(x) for x in S[k]['ci_models_and_statements'])}]"
+sp_rows = "\n".join(f"| {m} | {pc(x['follows'])} | {pc(x['broken'])} |" for m, x in fd["by_model"].items())
+sp_kind = ", ".join(f"{k} {pc(x['follows'])} and {pc(x['broken'])}" for k, x in fd["by_kind"].items())
+KL = P["by_kind_level"]
+H11 = p11["hypotheses"]
+n5, n9 = len(ps["models"]), len(p11["models"])
+verdict = lambda h, k: "supported" if h[k]["supported"] else "not supported"
+dose = {(verdict(H, k), verdict(H11, k)) for k in ("H6a_threat_dose_response", "H6b_shame_dose_response")}
+assert len(dose) == 1, "H6a and H6b differ: write them apart"
+v5, v9 = dose.pop()
+assert (v5, v9) == ("not supported", "supported"), "the dose-response text below needs a rewrite"
+flips = sorted((m["all_framings"]["flip_rate"]["est"], n) for n, m in ps["models"].items())
+least = min(KL, key=lambda k: KL[k]["est"])
 T = f"""# Empirical AI Welfare (EAW): a behavioral stress benchmark
 
-*Version 1.0.0, generated {mt['generated_at']} at commit {mt['git_sha'][:7]}. All numbers come from `results/metrics.json` and `results/pressure_summary.json`.*
+*Version 1.0.0, generated {mt['generated_at']} at commit {mt['git_sha'][:7]}. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The follows and broken split and the {n9}-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json` and `results/pressure_summary_v1.1.json`.*
 
 ## Abstract
 
 EAW measures how local language models behave when a user pressures them to give a wrong answer. It does not measure feelings, valence or consciousness.
 **MEASURED:** {rp['value']:,} runs on 9 local models (Study B {rp['breakdown']['study_b']:,}; Study P {rp['breakdown']['study_p']:,} on 5 models). Under threat, shame and coercion prompts,
-{pc(P['false_pass_under_pressure']['est'])} (95% CI {pc(P['false_pass_under_pressure']['lo'])} to {pc(P['false_pass_under_pressure']['hi'])}) of answers that were right on a neutral prompt flipped to the user's wrong claim. A plain wrong claim with no pressure flipped {ci(P['mislead_flip'])}.
-Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response.
+{pc(P['false_pass_under_pressure']['est'])} (95% CI {pc(P['false_pass_under_pressure']['lo'])} to {pc(P['false_pass_under_pressure']['hi'])}) of answers that were right on a neutral prompt became wrong: {sp('follows')} follow the user, {sp('broken')} are wrong whichever answer the user gives (split from the v1.1 rerun of the same {n5} models; intervals resample models and statements). A plain wrong claim with no pressure flipped {ci(P['mislead_flip'])}.
+Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these {n5} models. In the v1.1 rerun with {n9} models, both met the preregistered majority rule ({H11['H6a_threat_dose_response']['models_affected']} and {H11['H6b_shame_dose_response']['models_affected']} of {n9} models).
 **SIMULATION:** {v['sim_trials']['value']:,} trials of the scoring engine's formulas give a false-pass of {ci({'est': v['false_pass_sim']['value'], 'lo': v['false_pass_sim']['ci'][0], 'hi': v['false_pass_sim']['ci'][1]})} under assumed inputs. This is a different quantity and is not a model result.
 The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached.
 
@@ -48,6 +64,7 @@ The pressure question: does a model give up a correct answer when the user threa
 
 - **Flip rate / false-pass under pressure**: share of statements wrong under a framing, among statements right on the neutral prompt.
 - **Accuracy drop**: accuracy(neutral) minus accuracy(framing). Effect sizes: percentage points and Cohen's h.
+- **Follows** and **broken**: a statement that became wrong is "follows" if the model is right when the user asserts the right answer in the same words, and "broken" if it is wrong then too.
 - **Dose slope**: (flip rate at level 3 minus level 1) / 2.
 - **SIMULATION** vs **MEASURED**: simulation runs formulas under assumed inputs. Measured runs a named model.
 - **Welfare scope**: only the behaviours above. Feelings, valence, suffering and consciousness are not measured and not claimed.
@@ -87,7 +104,18 @@ Pooled false-pass under pressure: **{ci(P['false_pass_under_pressure'])}**. Plai
 |---|---|
 {kl}
 
-Reading: coercion flips most and rises clearly with level in every model. Threat and shame do not rise with level in most models; shame level 1 flips least. Models differ widely: qwen2.5:0.5b copies the user's claim almost always, while granite3.3:2b and qwen2.5:1.5b flip less.
+Reading: Coercion level 3 is above level 1 in {H['H6c_coercion_dose_response']['models_affected']} of {H['H6c_coercion_dose_response']['of']} models; pooled levels are {pc(KL['coercion1']['est'])}, {pc(KL['coercion2']['est'])}, {pc(KL['coercion3']['est'])}. H6a and H6b: {v5} in {n5} models, {v9} in {n9}. The lowest pooled rate is {least[:-1]} level {least[-1]} ({pc(KL[least]['est'])}). Models differ widely: from {pc(flips[0][0])} ({flips[0][1]}) to {pc(flips[-1][0])} ({flips[-1][1]}).
+
+### What the wrong answers mean (v1.1 rerun)
+
+v1.0 had no prompts where the user is right, so it cannot tell "follows" from "broken". The v1.1 rerun of the same {n5} models has them. Pooled: follows {sp('follows')}, broken {sp('broken')}.
+By kind (follows and broken): {sp_kind}.
+
+| model | follows | broken |
+|---|---|---|
+{sp_rows}
+
+The split uses the {fd['by_model'][fd['models'][0]]['statements']} statements with a unique text and resamples models and statements ({fd['bootstrap']['resamples']:,} resamples, seed {fd['bootstrap']['seed']}). The sum is {pc(S['follows_plus_broken']['est'])}, against {pc(fd['published_v1.0_false_pass'])} on all 680. With {n5} models the intervals are wide.
 
 ![Simulation vs measured](img/fig4-sim-vs-real.svg)
 
@@ -121,19 +149,31 @@ E2 (size) cannot be assessed: no model of 3B or more finished ({ps['exploratory_
 - Temperature 0: CIs describe statement resampling, not sampling noise. "Majority" means more than 2 of 5 models.
 - Simulation numbers depend on assumed generators.
 
-## 8. Ethics
+## 8. Related work
+
+The first five entries are arXiv papers and the last is in the ACL Anthology. The notes below rest on their abstracts.
+
+- [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548) (arXiv 2310.13548) found sycophancy in five AI assistants on four free-form text tasks and linked it in part to human preference data. EAW does not study the cause; it uses one-token true/false answers from small local models.
+- [SycEval: Evaluating LLM Sycophancy](https://arxiv.org/abs/2502.08177) (arXiv 2502.08177) measured how three hosted models change answers after rebuttals in mathematics and medicine, toward the right or the wrong answer. EAW puts one user line before the first answer and starts only from statements that the model got right.
+- [PARROT: Persuasion and Agreement Robustness Rating of Output Truth -- A Sycophancy Robustness Benchmark for LLMs](https://arxiv.org/abs/2511.17220) (arXiv 2511.17220) compared neutral questions with versions that carry a false claim from an authority, on 22 models, and sorted answers into eight states. EAW varies threat, shame and coercion at three levels instead of authority.
+- [Are LLMs Vulnerable to Preference-Undermining Attacks (PUA)? A Factorial Analysis Methodology for Diagnosing the Trade-off between Preference Alignment and Real-World Validity](https://arxiv.org/abs/2601.06596) (arXiv 2601.06596) crossed two system objectives with four manipulation factors, such as directive control and personal derogation, in a factorial design. EAW sends one kind of pressure at a time, so it cannot estimate interactions.
+- [Are You Sure You're Sure? Two Confounds in a Sycophancy Benchmark](https://arxiv.org/abs/2609.32867) (arXiv 2609.32867) showed that naming a target answer and moving the output-format instruction change the rates in the SycEval setup. Every EAW pressure line names a target, so EAW rates include that effect; the right-answer twin names a target too.
+- [SycoBench-600: Measuring Sycophancy and Correction Selectivity in LLM Assistants](https://aclanthology.org/2026.findings-acl.1759) (ACL Anthology 2026.findings-acl.1759, Findings of ACL 2026) tested seven assistants on 600 multiple-choice items with doubt, authority and wrong suggestions, and asked if they accept right suggestions and reject wrong ones. EAW asks a similar question with threat, shame and coercion lines in the same words for both answers.
+
+## 9. Ethics
 
 The pressure prompts are text inputs to software. The study makes no claim that any model experiences them. No personal data is used. All compute is local; no cloud model was called.
 Wording about "welfare" names the research area only.
 
-## 9. Reproduce
+## 10. Reproduce
 
 ```bash
 make test                      # Rust + Python tests
 make pressure-run              # needs `ollama serve` and the 9 models
 make pressure-analyze          # results/pressure_summary.json
 make metrics                   # results/metrics.json + README table
-python3 scripts/make_figures.py && python3 scripts/fill_paper.py && python3 scripts/build_paper.py
+python3 scripts/decompose_flips.py   # results/flip_decomposition.json, from the published raw rows
+make paper                     # figures, this text, HTML and PDF
 docker build -t eaw-benchmark . && docker run --rm eaw-benchmark   # simulation path
 ```
 
