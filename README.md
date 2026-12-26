@@ -37,6 +37,11 @@ The repository name is `eaw-benchmark`. The benchmark is called EAW.
 Generated 2026-12-26T18:07:37Z at commit `f078249` on Darwin arm64, Apple M2 Pro. Source: `results/metrics.json`. The false-pass row under pressure comes from `results/flip_decomposition.json` (models and statements resampled, v1.1 rerun).
 <!-- numbers:end -->
 
+## Exploratory: do PPL scores predict lost answers? (2026-12-26)
+- **Result:** no clear link. Spearman rho 0.2121, 95% interval -0.5849 to 0.9623, p 0.56, n = 10 (`python3 scripts/ppl_link.py`).
+- **Limit:** 10 points are too few to show a link or to rule one out. This test was not pre-registered.
+- **Next target:** more models, with the test plan fixed before the run. Results: [results/ppl_link.json](results/ppl_link.json).
+
 ## What welfare means here
 
 The word "welfare" in the title names a research area. This repository does **not** measure whether any
