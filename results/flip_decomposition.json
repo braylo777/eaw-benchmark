@@ -113,6 +113,18 @@
     "broken": 0.2615349890671589,
     "follows_plus_broken": 0.5872910092112367
   },
+  "headline": {
+    "label": "pooled false-pass on all 680 statements, v1.1 rerun; models and statements resampled",
+    "est": 0.5872910092112367,
+    "ci_models_and_statements": [
+      0.43204731419022885,
+      0.746538519860792
+    ],
+    "ci_statements": [
+      0.5711268459710138,
+      0.6030564413344253
+    ]
+  },
   "published_v1.0_false_pass": 0.5872910092112367,
   "difference_from_published": -0.002477245862868127,
   "replication_v1.0": {

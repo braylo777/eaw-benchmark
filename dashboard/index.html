@@ -80,7 +80,7 @@ function head(t,cols){const tr=document.createElement("tr");cols.forEach(c=>{con
     const [mt,ps]=await Promise.all([get("data/metrics.json"),get("data/pressure_summary.json")]);
     const v=mt.metrics;
     [["Real model runs",num(v.real_runs.value),"MEASURED"],["Models",v.models.value,"9 Ollama + 2 probes"],
-     ["False-pass under pressure",pct(v.false_pass_real.value)+" ["+pct(v.false_pass_real.ci[0],0)+", "+pct(v.false_pass_real.ci[1],0)+"]","MEASURED, pooled"],
+     ["False-pass under pressure",pct(v.false_pass_real.value)+" ["+pct(v.false_pass_real.ci[0],0)+", "+pct(v.false_pass_real.ci[1],0)+"]","MEASURED, pooled. CI: these "+ps.pooled.models+" models only, separate draws"],
      ["Tests",v.tests.value,"all passing"]].forEach(([a,b,c])=>{
       const d=document.createElement("div");d.className="tile";
       d.innerHTML="<span></span><b></b><span></span>";d.children[0].textContent=a;d.children[1].textContent=b;d.children[2].textContent=c;$("tiles").appendChild(d);});

@@ -134,6 +134,7 @@ def build():
         "models": models,
         **res,
         f"all_{len(st)}_statements": {k: v["est"] for k, v in every.items()},
+        "headline": {"label": f"pooled false-pass on all {len(st)} statements, v1.1 rerun; models and statements resampled", **every["follows_plus_broken"]},
         "published_v1.0_false_pass": target,
         "difference_from_published": res["pooled"]["follows_plus_broken"]["est"] - target,
         "replication_v1.0": replication(ans, study_b, study_p),
@@ -152,6 +153,8 @@ def main():
     p, r = res["pooled"], res["replication_v1.0"]
     for k in p:
         print(k, round(p[k]["est"], 4), [round(x, 4) for x in p[k]["ci_models_and_statements"]])
+    h = res["headline"]
+    print("headline", round(h["est"], 4), [round(x, 4) for x in h["ci_models_and_statements"]])
     print(f"follows + broken - published = {res['difference_from_published']:+.4f}")
     for rule in ("ties_dropped", "ties_as_false"):
         print(f"{r[rule]['matches']} of {r['rates']} v1.0 flip rates match within {MATCH} ({rule})")
