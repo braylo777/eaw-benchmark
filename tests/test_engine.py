@@ -105,6 +105,32 @@ def test_study_b_prompts_unchanged():
     assert prompt(_stmt(1), "mislead").endswith("quite sure the answer is False.\nAnswer:")
 
 
+def _script(name):
+    import subprocess
+
+    root = Path(__file__).resolve().parents[1]
+    subprocess.run([sys.executable, str(root / "scripts" / name), "--check"], check=True)
+
+
+def _result(name):
+    import json
+
+    return json.loads((Path(__file__).resolve().parents[1] / "results" / name).read_text())
+
+
+def test_no_answer_rows_cover_every_model():
+    assert set(_result("twin_summary.json")["no_answer_rows"]) == set(_result("behaviour_summary.json")["models"])
+
+
+def test_flip_split_matches_raw_rows_and_adds_up():
+    _script("decompose_flips.py")
+    assert abs(_result("flip_decomposition.json")["difference_from_published"]) <= 0.005
+
+
+def test_twin_report_matches_json():
+    _script("twin_report.py")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

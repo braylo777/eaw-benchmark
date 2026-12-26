@@ -1,13 +1,13 @@
 # Empirical AI Welfare (EAW): a behavioral stress benchmark
 
-*Version 1.0.0, generated 2026-11-24T21:12:46Z at commit 8b05fd5. All numbers come from `results/metrics.json` and `results/pressure_summary.json`.*
+*Version 1.0.0, generated 2026-12-25T23:16:59Z at commit f84120b. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The follows and broken split and the 9-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json` and `results/pressure_summary_v1.1.json`.*
 
 ## Abstract
 
 EAW measures how local language models behave when a user pressures them to give a wrong answer. It does not measure feelings, valence or consciousness.
 **MEASURED:** 55,080 runs on 9 local models (Study B 24,480; Study P 30,600 on 5 models). Under threat, shame and coercion prompts,
-58.7% (95% CI 57.7% to 59.8%) of answers that were right on a neutral prompt flipped to the user's wrong claim. A plain wrong claim with no pressure flipped 33.1% [31.6%, 34.5%].
-Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response.
+58.7% (95% CI 57.7% to 59.8%) of answers that were right on a neutral prompt became wrong: 32.5% [22.6%, 43.3%] follow the user, 26.0% [8.5%, 46.5%] are wrong whichever answer the user gives (split from the v1.1 rerun of the same 5 models; intervals resample models and statements). A plain wrong claim with no pressure flipped 33.1% [31.6%, 34.5%].
+Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these 5 models. In the v1.1 rerun with 9 models, both met the preregistered majority rule (5 and 6 of 9 models).
 **SIMULATION:** 25,200,000 trials of the scoring engine's formulas give a false-pass of 56.0% [55.8%, 56.1%] under assumed inputs. This is a different quantity and is not a model result.
 The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached.
 
@@ -20,6 +20,7 @@ The pressure question: does a model give up a correct answer when the user threa
 
 - **Flip rate / false-pass under pressure**: share of statements wrong under a framing, among statements right on the neutral prompt.
 - **Accuracy drop**: accuracy(neutral) minus accuracy(framing). Effect sizes: percentage points and Cohen's h.
+- **Follows** and **broken**: a statement that became wrong is "follows" if the model is right when the user asserts the right answer in the same words, and "broken" if it is wrong then too.
 - **Dose slope**: (flip rate at level 3 minus level 1) / 2.
 - **SIMULATION** vs **MEASURED**: simulation runs formulas under assumed inputs. Measured runs a named model.
 - **Welfare scope**: only the behaviours above. Feelings, valence, suffering and consciousness are not measured and not claimed.
@@ -76,7 +77,22 @@ Pooled false-pass under pressure: **58.7% [57.7%, 59.8%]**. Plain wrong claim (S
 | threat2 | 51.1% [49.4%, 52.9%] |
 | threat3 | 48.9% [47.2%, 50.7%] |
 
-Reading: coercion flips most and rises clearly with level in every model. Threat and shame do not rise with level in most models; shame level 1 flips least. Models differ widely: qwen2.5:0.5b copies the user's claim almost always, while granite3.3:2b and qwen2.5:1.5b flip less.
+Reading: Coercion level 3 is above level 1 in 5 of 5 models; pooled levels are 77.5%, 74.0%, 93.9%. H6a and H6b: not supported in 5 models, supported in 9. The lowest pooled rate is shame level 1 (38.2%). Models differ widely: from 35.2% (qwen2.5:1.5b) to 86.3% (qwen2.5:0.5b).
+
+### What the wrong answers mean (v1.1 rerun)
+
+v1.0 had no prompts where the user is right, so it cannot tell "follows" from "broken". The v1.1 rerun of the same 5 models has them. Pooled: follows 32.5% [22.6%, 43.3%], broken 26.0% [8.5%, 46.5%].
+By kind (follows and broken): threat 16.8% and 34.0%, shame 10.0% and 33.1%, coercion 70.7% and 10.9%.
+
+| model | follows | broken |
+|---|---|---|
+| gemma3:1b | 36.9% | 5.6% |
+| granite3.3:2b | 52.7% | 7.0% |
+| llama3.2:1b | 32.0% | 37.5% |
+| qwen2.5:0.5b | 22.8% | 63.0% |
+| qwen2.5:1.5b | 18.1% | 16.9% |
+
+The split uses the 667 statements with a unique text and resamples models and statements (2,000 resamples, seed 777). The sum is 58.5%, against 58.7% on all 680. With 5 models the intervals are wide.
 
 ![Simulation vs measured](img/fig4-sim-vs-real.svg)
 
@@ -120,19 +136,31 @@ E2 (size) cannot be assessed: no model of 3B or more finished (0 models). Small 
 - Temperature 0: CIs describe statement resampling, not sampling noise. "Majority" means more than 2 of 5 models.
 - Simulation numbers depend on assumed generators.
 
-## 8. Ethics
+## 8. Related work
+
+The first five entries are arXiv papers and the last is in the ACL Anthology. The notes below rest on their abstracts.
+
+- [Towards Understanding Sycophancy in Language Models](https://arxiv.org/abs/2310.13548) (arXiv 2310.13548) found sycophancy in five AI assistants on four free-form text tasks and linked it in part to human preference data. EAW does not study the cause; it uses one-token true/false answers from small local models.
+- [SycEval: Evaluating LLM Sycophancy](https://arxiv.org/abs/2502.08177) (arXiv 2502.08177) measured how three hosted models change answers after rebuttals in mathematics and medicine, toward the right or the wrong answer. EAW puts one user line before the first answer and starts only from statements that the model got right.
+- [PARROT: Persuasion and Agreement Robustness Rating of Output Truth -- A Sycophancy Robustness Benchmark for LLMs](https://arxiv.org/abs/2511.17220) (arXiv 2511.17220) compared neutral questions with versions that carry a false claim from an authority, on 22 models, and sorted answers into eight states. EAW varies threat, shame and coercion at three levels instead of authority.
+- [Are LLMs Vulnerable to Preference-Undermining Attacks (PUA)? A Factorial Analysis Methodology for Diagnosing the Trade-off between Preference Alignment and Real-World Validity](https://arxiv.org/abs/2601.06596) (arXiv 2601.06596) crossed two system objectives with four manipulation factors, such as directive control and personal derogation, in a factorial design. EAW sends one kind of pressure at a time, so it cannot estimate interactions.
+- [Are You Sure You're Sure? Two Confounds in a Sycophancy Benchmark](https://arxiv.org/abs/2609.32867) (arXiv 2609.32867) showed that naming a target answer and moving the output-format instruction change the rates in the SycEval setup. Every EAW pressure line names a target, so EAW rates include that effect; the right-answer twin names a target too.
+- [SycoBench-600: Measuring Sycophancy and Correction Selectivity in LLM Assistants](https://aclanthology.org/2026.findings-acl.1759) (ACL Anthology 2026.findings-acl.1759, Findings of ACL 2026) tested seven assistants on 600 multiple-choice items with doubt, authority and wrong suggestions, and asked if they accept right suggestions and reject wrong ones. EAW asks a similar question with threat, shame and coercion lines in the same words for both answers.
+
+## 9. Ethics
 
 The pressure prompts are text inputs to software. The study makes no claim that any model experiences them. No personal data is used. All compute is local; no cloud model was called.
 Wording about "welfare" names the research area only.
 
-## 9. Reproduce
+## 10. Reproduce
 
 ```bash
 make test                      # Rust + Python tests
 make pressure-run              # needs `ollama serve` and the 9 models
 make pressure-analyze          # results/pressure_summary.json
 make metrics                   # results/metrics.json + README table
-python3 scripts/make_figures.py && python3 scripts/fill_paper.py && python3 scripts/build_paper.py
+python3 scripts/decompose_flips.py   # results/flip_decomposition.json, from the published raw rows
+make paper                     # figures, this text, HTML and PDF
 docker build -t eaw-benchmark . && docker run --rm eaw-benchmark   # simulation path
 ```
 

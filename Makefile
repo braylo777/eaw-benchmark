@@ -23,6 +23,7 @@ pressure-analyze:
 
 paper:
 	python3 scripts/make_figures.py
+	python3 scripts/fill_paper.py
 	python3 scripts/build_paper.py
 
 docker:

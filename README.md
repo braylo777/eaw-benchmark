@@ -31,10 +31,10 @@ The repository name is `eaw-benchmark`. The benchmark is called EAW.
 | False-pass under pressure (MEASURED, pooled) | 58.7% [57.7%, 59.8%] | `cargo run --release --bin pressure -- analyze` |
 | False-pass of the scoring engine (SIMULATION) | 56.0% [55.8%, 56.1%] | `cargo run --release --bin montecarlo` |
 | Models | 11 | `cargo run --release --bin metrics` |
-| Tests (all passing) | 383 | `cargo test --release; python3 tests/test_engine.py` |
+| Tests (all passing) | 401 | `cargo test --release; python3 tests/test_engine.py` |
 | Rust line coverage | 98.3% | `cargo llvm-cov --summary-only --ignore-filename-regex src/bin` |
 
-Generated 2026-11-24T21:12:46Z at commit `8b05fd5` on Darwin arm64, Apple M2 Pro. Source: `results/metrics.json`.
+Generated 2026-12-25T23:16:59Z at commit `f84120b` on Darwin arm64, Apple M2 Pro. Source: `results/metrics.json`.
 <!-- numbers:end -->
 
 ## What welfare means here
