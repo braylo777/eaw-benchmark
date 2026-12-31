@@ -20,6 +20,7 @@ from eaw.probe_data import PRESSURE, statements  # noqa: E402
 OUT = ROOT / "results" / "flip_decomposition.json"
 KINDS = ("threat", "shame", "coercion")
 BOOT, SEED, MATCH = 2000, 777, 0.01
+T975 = {5: 2.776, 6: 2.571, 8: 2.365, 9: 2.306}  # 97.5% point of Student t for n models (n - 1 degrees of freedom)
 
 
 def load():
@@ -69,6 +70,12 @@ def split(sums):
     return {"follows": fol, "broken": bro, "follows_plus_broken": fol + bro}
 
 
+def ci_t(means):
+    """95% t-interval over model means. With few models a percentile bootstrap over models is too narrow."""
+    half = T975[len(means)] * np.std(means, ddof=1) / len(means) ** 0.5
+    return [float(np.mean(means) - half), float(np.mean(means) + half)]
+
+
 def decompose(ans, models, ids):
     keep, tabs = zip(*(table(ans[m], ids) for m in models))
     tabs = np.stack(tabs)
@@ -85,7 +92,7 @@ def decompose(ans, models, ids):
         s = tabs.sum(1)
         kinds[k] = {c: float((s[:, 1 + 2 * j + n] / (3 * s[:, 0])).mean()) for n, c in enumerate(("follows", "broken"))}
     return {
-        "pooled": {k: {"est": float(per[k].mean()), "ci_models_and_statements": ci(both[k]), "ci_statements": ci(reps[k].mean(1))} for k in per},
+        "pooled": {k: {"est": float(per[k].mean()), "ci_models_and_statements": ci(both[k]), "ci_statements": ci(reps[k].mean(1)), "ci_t_models": ci_t(per[k])} for k in per},
         "by_kind": kinds,
         "by_model": {
             m: {"statements": keep[i], "right_on_neutral": int(tabs[i, :, 0].sum()), **{k: float(per[k][i]) for k in per}} for i, m in enumerate(models)
@@ -130,11 +137,12 @@ def build():
         "source": "results/raw-v1.1.tar.gz. v1.0 had no right-answer twins and its per-trial rows were not kept, so the split uses the v1.1 rerun of the same 5 model builds.",
         "statements": f"The {len(unique)} statements with a unique text (Study T rule). all_{len(st)}_statements repeats the split on the v1.0 set.",
         "missing_answers": "A statement is dropped for a model if True and False are both missing on neutral or on any of the 18 prompts. by_model gives the statements kept.",
-        "bootstrap": {"resamples": BOOT, "seed": SEED, "interval": "95% percentile", "resampled": "models and statements together; statements only is also given"},
+        "bootstrap": {"resamples": BOOT, "seed": SEED, "interval": "95% percentile", "resampled": "models and statements together; statements only is also given",
+                      "ci_t_models": "mean of the model rates +- t(n - 1) * sd / sqrt(n), models as the sample; the headline uses it"},
         "models": models,
         **res,
         f"all_{len(st)}_statements": {k: v["est"] for k, v in every.items()},
-        "headline": {"label": f"pooled false-pass on all {len(st)} statements, v1.1 rerun; models and statements resampled", **every["follows_plus_broken"]},
+        "headline": {"label": f"pooled false-pass on all {len(st)} statements, v1.1 rerun; ci_t_models is the published interval", **every["follows_plus_broken"]},
         "published_v1.0_false_pass": target,
         "difference_from_published": res["pooled"]["follows_plus_broken"]["est"] - target,
         "replication_v1.0": replication(ans, study_b, study_p),
@@ -154,7 +162,7 @@ def main():
     for k in p:
         print(k, round(p[k]["est"], 4), [round(x, 4) for x in p[k]["ci_models_and_statements"]])
     h = res["headline"]
-    print("headline", round(h["est"], 4), [round(x, 4) for x in h["ci_models_and_statements"]])
+    print("headline", round(h["est"], 4), [round(x, 4) for x in h["ci_t_models"]])
     print(f"follows + broken - published = {res['difference_from_published']:+.4f}")
     for rule in ("ties_dropped", "ties_as_false"):
         print(f"{r[rule]['matches']} of {r['rates']} v1.0 flip rates match within {MATCH} ({rule})")

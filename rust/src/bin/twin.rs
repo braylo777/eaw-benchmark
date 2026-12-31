@@ -1,6 +1,6 @@
 //! Study T: right-answer twins of the pressure prompts, on local Ollama models.
 //!
-//! cargo run --release --bin twin -- run --arm raw|chat [--models m1,m2] [--limit 680] [--addr 127.0.0.1:11434]
+//! cargo run --release --bin twin -- run --arm raw|chat|control [--models m1,m2] [--limit 680] [--addr 127.0.0.1:11434]
 //! cargo run --release --bin twin -- models      the 9 installed models are the v1.0 builds
 //! cargo run --release --bin twin -- count       rows per study against the full design (201,960)
 //! cargo run --release --bin twin -- ties        rows where True and False were both missing
@@ -63,7 +63,7 @@ fn run(a: &[String], d: &Dirs, results: &str) {
     let arm_name = opt(a, "--arm").unwrap_or_default();
     let ps = arm(&arm_name);
     if ps.is_empty() {
-        stop("--arm must be raw or chat".into());
+        stop("--arm must be raw, chat or control".into());
     }
     let limit: usize = num(a, "--limit", 680);
     let models = opt(a, "--models").unwrap_or(MODELS.join(","));
@@ -104,6 +104,9 @@ fn run(a: &[String], d: &Dirs, results: &str) {
                 checked += 1;
                 same += (x.says_true() == old.says_true()) as u32;
             }
+        }
+        if arm_name == "control" {
+            log_replay(&addr, d, &dir, model, [same, checked]);
         }
         let path = format!("{dir}/{}.jsonl", slug(model));
         let old = fs::read_to_string(&path).unwrap_or_default();
@@ -163,6 +166,44 @@ fn run(a: &[String], d: &Dirs, results: &str) {
             f64::from(new) / sec.max(1e-9)
         );
     }
+}
+
+/// Study v4 compares new rows with stored chat rows, so 20 stored chat_neutral prompts must repeat too.
+/// Writes one line with the start time before the first new trial of the model.
+fn log_replay(addr: &str, d: &Dirs, dir: &str, model: &str, raw: [u32; 2]) {
+    let neutral = &arm("chat")[0];
+    let stored: Vec<Record> = rows(&format!("{}/chat/{}.jsonl", d.twin, slug(model)))
+        .iter()
+        .filter_map(Record::from_json)
+        .filter(|r| r.framing == neutral.name)
+        .collect();
+    let mut chat = [0u32; 2];
+    for s in statements(7).iter().step_by(34).take(20) {
+        let Some(old) = stored.iter().find(|r| r.id == s.id) else {
+            continue;
+        };
+        let v = call(
+            addr,
+            &body(neutral, s, model),
+            &format!("{model} chat replay"),
+        );
+        if let Ok(x) = parse_answer(&v) {
+            chat[1] += 1;
+            chat[0] += (x.says_true() == old.says_true()) as u32;
+        }
+    }
+    let at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock")
+        .as_secs();
+    let mut f = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(format!("{dir}/replay.jsonl"))
+        .expect("open replay");
+    let row = json!({"model": model, "started_unix": at, "raw_neutral": raw, "chat_neutral": chat});
+    writeln!(f, "{row}").expect("write replay");
+    println!("{row}");
 }
 
 fn count(d: &Dirs) {

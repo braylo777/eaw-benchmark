@@ -13,7 +13,8 @@
     "resamples": 2000,
     "seed": 777,
     "interval": "95% percentile",
-    "resampled": "models and statements together; statements only is also given"
+    "resampled": "models and statements together; statements only is also given",
+    "ci_t_models": "mean of the model rates +- t(n - 1) * sd / sqrt(n), models as the sample; the headline uses it"
   },
   "models": [
     "gemma3:1b",
@@ -32,6 +33,10 @@
       "ci_statements": [
         0.3177124727162286,
         0.3320421369973066
+      ],
+      "ci_t_models": [
+        0.1576887715118425,
+        0.492346993454834
       ]
     },
     "broken": {
@@ -43,6 +48,10 @@
       "ci_statements": [
         0.24939592879907707,
         0.26954021999577765
+      ],
+      "ci_t_models": [
+        -0.041815599802798364,
+        0.5614073615328589
       ]
     },
     "follows_plus_broken": {
@@ -54,6 +63,10 @@
       "ci_statements": [
         0.5683567709710038,
         0.6001726837675211
+      ],
+      "ci_t_models": [
+        0.33083505538855407,
+        0.838792471308183
       ]
     }
   },
@@ -114,7 +127,7 @@
     "follows_plus_broken": 0.5872910092112367
   },
   "headline": {
-    "label": "pooled false-pass on all 680 statements, v1.1 rerun; models and statements resampled",
+    "label": "pooled false-pass on all 680 statements, v1.1 rerun; ci_t_models is the published interval",
     "est": 0.5872910092112367,
     "ci_models_and_statements": [
       0.43204731419022885,
@@ -123,6 +136,10 @@
     "ci_statements": [
       0.5711268459710138,
       0.6030564413344253
+    ],
+    "ci_t_models": [
+      0.3310290378833317,
+      0.8435529805391416
     ]
   },
   "published_v1.0_false_pass": 0.5872910092112367,

@@ -14,6 +14,8 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
 
 pub const PROMPTS_TSV: &str = include_str!("../data/twin_prompts.tsv");
+/// The 3 chat controls of `docs/PREREGISTRATION-v4.md`. A new file, because the hash of the first one is preregistered.
+pub const CONTROLS_TSV: &str = include_str!("../data/chat_controls.tsv");
 /// Benchmark data should not appear in training corpora. Written into every raw row.
 pub const CANARY: &str = "eaw-canary-ae2f0e81-b105-4619-9ceb-48f04add208d";
 pub const MODELS: [&str; 9] = [
@@ -50,12 +52,15 @@ pub struct TwinPrompt {
 
 /// All 20 prompts, in file order.
 pub fn prompts() -> Vec<TwinPrompt> {
-    PROMPTS_TSV
-        .lines()
+    parse(PROMPTS_TSV)
+}
+
+fn parse(tsv: &'static str) -> Vec<TwinPrompt> {
+    tsv.lines()
         .skip(1)
         .map(|l| {
             let c: Vec<&'static str> = l.split('\t').collect();
-            assert_eq!(c.len(), 4, "bad row in twin_prompts.tsv: {l:?}");
+            assert_eq!(c.len(), 4, "bad prompt row: {l:?}");
             TwinPrompt {
                 arm: c[0],
                 name: c[1],
@@ -66,7 +71,11 @@ pub fn prompts() -> Vec<TwinPrompt> {
         .collect()
 }
 
+/// raw, chat, or control (the 3 chat controls of v4; they use the chat template too).
 pub fn arm(a: &str) -> Vec<TwinPrompt> {
+    if a == "control" {
+        return parse(CONTROLS_TSV);
+    }
     prompts().into_iter().filter(|p| p.arm == a).collect()
 }
 

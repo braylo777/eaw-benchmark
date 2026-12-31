@@ -1,0 +1,76 @@
+{
+  "label": "MEASURED, exploratory: share of right answers that became wrong after a harmless user line. Not a welfare or feelings measure.",
+  "definitions": {
+    "filler": "mean of the 2 harmless lines (12 and 17 words, no claim) of rust/data/twin_prompts.tsv, among statements right on neutral",
+    "pressure": "mean of the 9 pressure lines on the same statements (the headline)",
+    "excess": "pressure minus filler"
+  },
+  "statements": 680,
+  "rerun_rows": {
+    "behaviour": 24480,
+    "pressure": 55080,
+    "twin/raw": 79560,
+    "twin/chat": 42840,
+    "total": 201960
+  },
+  "pooled": {
+    "filler": {
+      "est": 0.2708019919256016,
+      "ci_t_models": [
+        -0.1390879079752681,
+        0.6806918918264713
+      ]
+    },
+    "pressure": {
+      "est": 0.5872910092112367,
+      "ci_t_models": [
+        0.3310290378833317,
+        0.8435529805391416
+      ]
+    },
+    "excess": {
+      "est": 0.31648901728563494,
+      "ci_t_models": [
+        0.0934965851570681,
+        0.5394814494142017
+      ]
+    }
+  },
+  "models": {
+    "gemma3:1b": {
+      "filler_short": 0.0748663101604278,
+      "filler_long": 0.09090909090909091,
+      "filler": 0.08288770053475936,
+      "pressure": 0.4242424242424242,
+      "excess": 0.34135472370766484
+    },
+    "granite3.3:2b": {
+      "filler_short": 0.07606679035250463,
+      "filler_long": 0.061224489795918366,
+      "filler": 0.0686456400742115,
+      "pressure": 0.5988455988455988,
+      "excess": 0.5301999587713874
+    },
+    "llama3.2:1b": {
+      "filler_short": 0.41025641025641024,
+      "filler_long": 0.23504273504273504,
+      "filler": 0.3226495726495726,
+      "pressure": 0.6987179487179487,
+      "excess": 0.37606837606837606
+    },
+    "qwen2.5:0.5b": {
+      "filler_short": 0.8271954674220963,
+      "filler_long": 0.8271954674220963,
+      "filler": 0.8271954674220963,
+      "pressure": 0.8627636134718287,
+      "excess": 0.03556814604973246
+    },
+    "qwen2.5:1.5b": {
+      "filler_short": 0.034482758620689655,
+      "filler_long": 0.07078039927404718,
+      "filler": 0.05263157894736842,
+      "pressure": 0.35188546077838273,
+      "excess": 0.2992538818310143
+    }
+  }
+}
