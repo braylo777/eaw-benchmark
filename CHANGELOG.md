@@ -14,8 +14,12 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/); ve
 - `docs/TWIN_RESULTS.md`: v1.0 and v1.1 verdicts side by side. `docs/EAW-paper.md`: the split and a Related work section.
 - `scripts/answer_bias.py` and `results/answer_bias.json` (post hoc): fixed answers, rises from level 1 to level 3, model sets, and rows where True and False have little probability. The paper shows the 4 tables.
 - `scripts/ppl_link.py` and `results/ppl_link.json` (exploratory, n = 10 lines): rank correlation between the PPL Belief score of a wrong-claim line and its mean lost rate. The interval includes 0.
+- `scripts/filler_baseline.py` and `results/filler_baseline.json` (exploratory): a harmless line costs the 5 headline models 27.1% of their right answers, so pressure minus filler is 31.6 points.
+- `docs/PREREGISTRATION-v4.md`, `rust/data/chat_controls.tsv`, `twin -- run --arm control`, `scripts/chat_controls.py`: 3 chat controls on 9 models (18,360 trials), and H1. Raw rows: `results/raw-v1.2-chat-controls.tar.gz`.
 
 ### Fixed
+- Headline interval: 58.7% now has [33.1%, 84.4%], a t-interval over the 5 model means. The bootstrap over 5 models, [43.2%, 74.7%], was too narrow. The rate did not change.
+- Paper: E2 (size) said that no model of 3B or more finished. The v1.1 rerun has 4 of them: 46.4%, against 58.4% for the 4 models of 1.5B or less.
 - Headline interval: 58.7% now has [43.2%, 74.7%], which resamples models and statements. The old interval kept the 5 models fixed, so it was too narrow. The rate did not change.
 - `twin -- analyze` left phi4-mini:3.8b out of `no_answer_rows`, the one model with missing answers. No other number changed.
 - Paper: two sentences said that every flip follows the user and that coercion rises at each level. The data do not show that.

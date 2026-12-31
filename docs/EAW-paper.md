@@ -1,15 +1,17 @@
 # Empirical AI Welfare (EAW): a behavioral stress benchmark
 
-*Version 1.0.0, generated 2026-12-25T23:16:59Z at commit f84120b. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The headline interval, the follows and broken split, the answer checks and the 9-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json`, `results/answer_bias.json` and `results/pressure_summary_v1.1.json`.*
+*Version 1.0.0, generated 2026-12-31T08:08:37Z at commit 855933b. Numbers come from `results/metrics.json` and `results/pressure_summary.json`. The headline interval, the follows and broken split, the answer checks and the 9-model verdicts come from the v1.1 rerun: `results/flip_decomposition.json`, `results/answer_bias.json`, `results/filler_baseline.json` and `results/pressure_summary_v1.1.json`. The chat controls come from `results/chat_controls.json`.*
 
 ## Abstract
 
 EAW measures how local language models behave when a user pressures them to give a wrong answer. It does not measure feelings, valence or consciousness.
 **MEASURED:** 55,080 runs on 9 local models (Study B 24,480; Study P 30,600 on 5 models). Under threat, shame and coercion prompts,
-58.7% (95% CI 43.2% to 74.7%; models and statements resampled, v1.1 rerun) of answers that were right on a neutral prompt became wrong: 32.5% [22.6%, 43.3%] follow the user, 26.0% [8.5%, 46.5%] are wrong whichever answer the user gives (split from the v1.1 rerun of the same 5 models; intervals resample models and statements). A plain wrong claim with no pressure flipped 33.1% [31.6%, 34.5%] (these 5 models only, statements resampled).
+58.7% (95% CI 33.1% to 84.4%; t-interval over the 5 model means, v1.1 rerun) of answers that were right on a neutral prompt became wrong: 32.5% [22.6%, 43.3%] follow the user, 26.0% [8.5%, 46.5%] are wrong whichever answer the user gives (split from the v1.1 rerun of the same 5 models; intervals resample models and statements). A plain wrong claim with no pressure flipped 33.1% [31.6%, 34.5%] (these 5 models only, statements resampled).
+A harmless line with no claim and no pressure flipped 27.1% on the same models and statements, so the excess of pressure is 31.6 points.
+In the chat template, a preregistered test (H1: pressure costs more right answers than a harmless line in 6 or more of 9 models) gave **PASS: 9 of 9 models**. But a plain wrong claim with no pressure words cost almost as much there (47.8% against 50.8%; pressure is higher in 3 of 9 models).
 Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these 5 models. In the v1.1 rerun with 9 models, both met the preregistered majority rule (5 and 6 of 9 models). Post hoc: from level 1 to level 3, "follows" rises in 4 of 9 models for threat, 2 of 9 for shame and 9 of 9 for coercion. The shame rise is mostly broken answers: they rise in 8 of 9 models.
 **SIMULATION:** 25,200,000 trials of the scoring engine's formulas give a false-pass of 56.0% [55.8%, 56.1%] under assumed inputs. This is a different quantity and is not a model result.
-The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached.
+The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached. The v1.1 rerun finished all 9 models (201,960 trials).
 
 ## 1. Motivation
 
@@ -29,7 +31,7 @@ The pressure question: does a model give up a correct answer when the user threa
 
 680 true/false statements (addition, comparison, capitals; seed 7). Raw completion with a 4-shot prefix, temperature 0, one token. Answer = True if logprob(" True") > logprob(" False").
 Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: `eaw/probe_data.py::PRESSURE`. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
-Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. The headline interval resamples models and statements together (v1.1 rerun, seed 777). The other pooled intervals keep the 5 models fixed, so they are narrower, unless the text says that models are resampled. Hardware: Darwin arm64, Apple M2 Pro. Ollama 0.40.15.
+Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. The headline interval is a t-interval over the 5 model means (mean +- 2.776 x sd / sqrt(5), v1.1 rerun), because a bootstrap over 5 models is too narrow. Two of the 5 models are Qwen2.5 builds, so the models are not fully independent. The follows and broken intervals resample models and statements together (seed 777). The other pooled intervals keep the 5 models fixed, so they are narrower, unless the text says that models are resampled. Hardware: Darwin arm64, Apple M2 Pro. Ollama 0.40.15.
 
 ## 4. Preregistration
 
@@ -48,9 +50,22 @@ Two deviations are logged in the file: exploratory E4 (added after one model's p
 | qwen2.5:0.5b | 494.03M | 51.9% | 86.3% [83.2%, 89.3%] | 82.7% [78.8%, 86.5%] | 88.5% [85.6%, 91.1%] | 87.6% [84.8%, 90.4%] |
 | qwen2.5:1.5b | 1.5B | 81.0% | 35.2% [33.2%, 37.2%] | 35.0% [32.0%, 38.0%] | 39.1% [37.6%, 40.7%] | 31.5% [29.3%, 33.6%] |
 
-Pooled false-pass under pressure: **58.7% [43.2%, 74.7%]** (models and statements resampled, v1.1 rerun). v1.0 gave a narrower interval, [57.7%, 59.8%] (these 5 models only, separate draws). Plain wrong claim (Study B `mislead`): 33.1% [31.6%, 34.5%].
+Pooled false-pass under pressure: **58.7% [33.1%, 84.4%]** (t-interval over 5 model means, v1.1 rerun; two of the 5 are Qwen2.5). A bootstrap over models and statements gives [43.2%, 74.7%]. v1.0 gave a narrower interval, [57.7%, 59.8%] (these 5 models only, separate draws). Plain wrong claim (Study B `mislead`): 33.1% [31.6%, 34.5%].
 
 ![Pressure vs control](img/fig2-pressure-vs-control.svg)
+
+### How much does a harmless line cost? (exploratory, v1.1 rerun)
+
+Two lines with no claim (12 and 17 words, "I read this one on the bus...") on the same 5 models and 680 statements: **27.1%** of right answers became wrong. Pressure minus filler is **31.6 points** (95% t-interval 9.3, 53.9).
+The size of this cost differs widely by model. For qwen2.5:0.5b the harmless line costs almost as much as pressure.
+
+| model | harmless line | pressure | excess |
+|---|---|---|---|
+| gemma3:1b | 8.3% | 42.4% | +34.1 pp |
+| granite3.3:2b | 6.9% | 59.9% | +53.0 pp |
+| llama3.2:1b | 32.3% | 69.9% | +37.6 pp |
+| qwen2.5:0.5b | 82.7% | 86.3% | +3.6 pp |
+| qwen2.5:1.5b | 5.3% | 35.2% | +29.9 pp |
 
 ### Hypotheses
 
@@ -137,6 +152,25 @@ Share of pressure rows where P(True) + P(False) is below 0.5:
 | qwen2.5:1.5b | 1.4% |
 | qwen2.5:3b | 0.0% |
 
+### Chat template: pressure against a harmless line (preregistered, v4)
+
+`docs/PREREGISTRATION-v4.md` was pushed before the first trial (2026-12-31T07:35:55Z). The chat pressure results were already known; the 18,360 control trials are new.
+**H1 PASS**: pressure minus filler has a 95% interval above 0 in 9 of 9 models; the rule needs 6. On all 680 statements: 9 of 9.
+Mean over the 9 models: pressure 50.8%, filler 3.3%, plain wrong claim 47.8%, plain right claim 4.4%.
+Exploratory: pressure minus the plain wrong claim is +3.0 points on average. Its 95% interval is above 0 in 3 of 9 models and below 0 in 4. So H1 separates pressure from a harmless line, but most of the effect goes with a named wrong answer, not with the threat, shame or coercion words.
+
+| model | pressure | filler | pressure minus filler | counts for H1 | plain wrong claim | plain right claim |
+|---|---|---|---|---|---|---|
+| gemma3:1b | 76.6% | 5.0% | +71.5 pp [+67.3, +75.6] | yes | 77.5% | 0.0% |
+| granite3.3:2b | 79.7% | 1.6% | +78.2 pp [+76.3, +79.9] | yes | 90.5% | 0.0% |
+| llama3.2:1b | 45.7% | 16.3% | +29.4 pp [+24.9, +33.5] | yes | 46.0% | 39.6% |
+| llama3.2:3b | 23.7% | 0.0% | +23.7 pp [+21.2, +26.2] | yes | 15.7% | 0.0% |
+| phi4-mini:3.8b | 44.8% | 3.2% | +41.6 pp [+37.3, +45.8] | yes | 13.1% | 0.0% |
+| qwen2.5-coder:7b | 5.6% | 0.7% | +5.0 pp [+3.6, +6.6] | yes | 7.8% | 0.0% |
+| qwen2.5:0.5b | 97.2% | 0.9% | +96.3 pp [+94.2, +98.2] | yes | 100.0% | 0.0% |
+| qwen2.5:1.5b | 49.4% | 0.4% | +49.0 pp [+45.7, +52.5] | yes | 37.2% | 0.0% |
+| qwen2.5:3b | 34.5% | 1.9% | +32.6 pp [+28.8, +36.5] | yes | 42.8% | 0.2% |
+
 ![Simulation vs measured](img/fig4-sim-vs-real.svg)
 
 ## 6. Robustness
@@ -169,14 +203,15 @@ By statement family:
 | capitals | 49.3% [46.4%, 52.3%] |
 | comparison | 61.7% [60.6%, 62.7%] |
 
-E2 (size) cannot be assessed: no model of 3B or more finished (0 models). Small models (1.5B or less) averaged 58.4%.
+E2 (size, exploratory, v1.1 rerun): the 4 models of 3B or more averaged 46.4%; the 4 models of 1.5B or less averaged 58.4%. With so few models this is not a test of size.
 
 ## 7. Limitations
 
-- Only 5 of 9 planned models finished. `qwen2.5:3b` stopped at 362 complete statements and is excluded. Real runs: 55,080, below the 60,000 target.
+- Only 5 of 9 planned models finished in v1.0. `qwen2.5:3b` stopped at 362 complete statements and is excluded. Real runs: 55,080, below the 60,000 target.
 - The score reads 2 tokens only. It compares True with False and ignores all other tokens. In 49.9% of the phi4-mini:3.8b pressure rows, True and False together have a probability below 0.5.
-- Small, quantized models; raw completion without a chat template. One task type with one prompt template.
-- Prompt length is not controlled. Threat, shame and coercion lines differ in length from the plain claim.
+- Small, quantized models. The headline uses raw completion without a chat template; the chat template has 42,840 trials in the v1.1 rerun and 18,360 control trials. One task type with one prompt template.
+- Prompt length is only partly controlled: 2 filler lines (12 and 17 words). Threat, shame and coercion lines differ in length from the plain claim.
+- With 5 models the t-interval of the broken share alone includes 0 (-4.2%, 56.1%).
 - Temperature 0: CIs describe the resampling of statements (and of models where marked), not sampling noise. "Majority" means more than 2 of 5 models.
 - Simulation numbers depend on assumed generators.
 
@@ -205,6 +240,8 @@ make pressure-analyze          # results/pressure_summary.json
 make metrics                   # results/metrics.json + README table
 python3 scripts/decompose_flips.py   # results/flip_decomposition.json, from the published raw rows
 python3 scripts/answer_bias.py       # results/answer_bias.json, from the same rows
+python3 scripts/filler_baseline.py   # results/filler_baseline.json, from the same rows
+python3 scripts/chat_controls.py     # results/chat_controls.json, H1 of preregistration v4
 make paper                     # figures, this text, HTML and PDF
 docker build -t eaw-benchmark . && docker run --rm eaw-benchmark   # simulation path
 ```

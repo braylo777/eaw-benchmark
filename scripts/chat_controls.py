@@ -80,8 +80,8 @@ def lost(a, ids, weights):
         s["pressure_minus_claim_wrong"] = s["pressure"] - s["claim_wrong"]
     out = {
         k: {
-            "est": float(est[k]),
-            "ci": [float(q) for q in np.percentile(rep[k], [2.5, 97.5])],
+            "est": round(float(est[k]), 12),
+            "ci": [round(float(q), 12) for q in np.percentile(rep[k], [2.5, 97.5])],
         }
         for k in est
     }
@@ -145,7 +145,7 @@ def build():
             ),
         },
         "mean_over_models": {
-            k: float(np.mean([r[k]["est"] for r in per.values()]))
+            k: round(float(np.mean([r[k]["est"] for r in per.values()])), 12)
             for k, v in per[min(per)].items()
             if isinstance(v, dict)
         },

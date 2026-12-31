@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep the README number table equal to results/metrics.json and results/flip_decomposition.json.
+"""Keep the README number table equal to results/metrics.json, flip_decomposition.json, filler_baseline.json and chat_controls.json.
 
   python3 scripts/readme_numbers.py --write   rewrite the block between the markers
   python3 scripts/readme_numbers.py --check   exit 1 if the README block differs from the JSON
@@ -16,16 +16,18 @@ def pct(x, d=1):
     return f"{100 * x:.{d}f}%"
 
 
-def block(m, headline):
-    v = m["metrics"]
+def block(m, headline, filler, chat):
+    v, h1 = m["metrics"], chat["H1"]
     rows = [
-        ("Real model runs (MEASURED)", f"{v['real_runs']['value']:,}", v["real_runs"]["command"]),
+        ("Real model runs (MEASURED)", f"{v['real_runs']['value']:,} (+ {filler['rerun_rows']['total']:,} rerun trials, + {chat['new_rows']:,} chat control trials)", v["real_runs"]["command"]),
         ("Simulation trials (SIMULATION)", f"{v['sim_trials']['value']:,}", v["sim_trials"]["command"]),
         (
             "False-pass under pressure (MEASURED, pooled)",
-            f"{pct(headline['est'])} [{', '.join(pct(x) for x in headline['ci_models_and_statements'])}]",
+            f"{pct(headline['est'])} [{', '.join(pct(x) for x in headline['ci_t_models'])}]",
             "python3 scripts/decompose_flips.py",
         ),
+        ("Same models, a harmless line (MEASURED, pooled)", pct(filler["pooled"]["filler"]["est"]), "python3 scripts/filler_baseline.py"),
+        ("Chat template, H1: pressure above a harmless line (MEASURED)", f"{h1['result']}, {h1['models_affected']} of {h1['of']} models (needs 6)", "python3 scripts/chat_controls.py"),
         (
             "False-pass of the scoring engine (SIMULATION)",
             f"{pct(v['false_pass_sim']['value'])} [{pct(v['false_pass_sim']['ci'][0])}, {pct(v['false_pass_sim']['ci'][1])}]",
@@ -44,7 +46,7 @@ def block(m, headline):
     out += [
         "",
         f"Generated {m['generated_at']} at commit `{m['git_sha'][:7]}` on {m['machine']}. Source: `results/metrics.json`. "
-        "The false-pass row under pressure comes from `results/flip_decomposition.json` (models and statements resampled, v1.1 rerun).",
+        "The false-pass row under pressure comes from `results/flip_decomposition.json` (t-interval over 5 model means, two of them Qwen2.5; v1.1 rerun).",
         END,
     ]
     return "\n".join(out)
@@ -54,12 +56,13 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--check"
     m = json.loads((ROOT / "results" / "metrics.json").read_text())
     headline = json.loads((ROOT / "results" / "flip_decomposition.json").read_text())["headline"]
+    filler, chat = (json.loads((ROOT / "results" / f"{n}.json").read_text()) for n in ("filler_baseline", "chat_controls"))
     readme = (ROOT / "README.md").read_text()
     if START not in readme or END not in readme:
         sys.exit("README.md has no numbers markers")
     a, rest = readme.split(START, 1)
     _, z = rest.split(END, 1)
-    new = a + block(m, headline) + z
+    new = a + block(m, headline, filler, chat) + z
     if mode == "--write":
         (ROOT / "README.md").write_text(new)
         print("README numbers written")
