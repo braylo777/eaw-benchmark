@@ -73,7 +73,7 @@ def split(sums):
 def ci_t(means):
     """95% t-interval over model means. With few models a percentile bootstrap over models is too narrow."""
     half = T975[len(means)] * np.std(means, ddof=1) / len(means) ** 0.5
-    return [float(np.mean(means) - half), float(np.mean(means) + half)]
+    return [round(float(np.mean(means) + s * half), 12) for s in (-1, 1)]  # rounded: equal text on every machine
 
 
 def decompose(ans, models, ids):

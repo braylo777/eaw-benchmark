@@ -18,7 +18,7 @@ CSS = """
 body{font:11pt/1.5 Georgia,serif;max-width:46em;margin:2em auto;color:#1a202c}
 h1{font-size:20pt;margin-bottom:.2em} h2{font-size:14pt;margin-top:1.6em;border-bottom:1px solid #cbd5e0}
 h3{font-size:12pt} img{max-width:100%;margin:.6em 0} code{font:9.5pt Menlo,monospace;background:#edf2f7;padding:0 .2em}
-pre{background:#edf2f7;padding:.6em;overflow:auto;font-size:9pt} table{border-collapse:collapse;font-size:9.5pt;margin:.8em 0}
+pre{background:#edf2f7;padding:.6em;white-space:pre-wrap;font-size:9pt} table{border-collapse:collapse;font-size:9.5pt;margin:.8em 0}
 td,th{border:1px solid #cbd5e0;padding:.25em .5em} blockquote{border-left:3px solid #cbd5e0;margin-left:0;padding-left:1em;color:#4a5568}
 @page{margin:18mm}
 """

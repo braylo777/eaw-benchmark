@@ -75,4 +75,4 @@ eaw-canary-ae2f0e81-b105-4619-9ceb-48f04add208d
 
 ## Deviations
 
-None at the time of writing.
+1. 2026-12-31, after the run: `scripts/chat_controls.py` rounds its saved numbers to 12 decimals, so the saved file is the same on macOS and Linux. The rule, the tests and each printed number did not change.

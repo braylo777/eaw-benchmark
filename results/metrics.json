@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-26T18:07:37Z",
-  "git_sha": "f078249e213fa11f2a10340e6e391cd36c42856d",
+  "generated_at": "2026-12-31T08:08:37Z",
+  "git_sha": "855933b12f1016c12e1451a9e6ee9a0bbfed322f",
   "machine": "Darwin arm64, Apple M2 Pro",
   "metrics": {
     "coverage": {
       "command": "cargo llvm-cov --summary-only --ignore-filename-regex src/bin",
       "kind": "CODE",
       "label": "Rust line coverage % (cargo-llvm-cov) of the eaw library; src/bin CLIs excluded",
-      "value": 97.56795422031472
+      "value": 97.57662152530293
     },
     "false_pass_real": {
       "ci": [
@@ -33,7 +33,7 @@
     "loc_rust": {
       "command": "cargo run --release --bin metrics",
       "kind": "CODE",
-      "value": 5162
+      "value": 5225
     },
     "models": {
       "command": "cargo run --release --bin metrics",
@@ -147,13 +147,13 @@
     },
     "tests": {
       "breakdown": {
-        "python": 16,
-        "rust": 386
+        "python": 19,
+        "rust": 387
       },
       "command": "cargo test --release; python3 tests/test_engine.py",
       "kind": "CODE",
-      "passing": 402,
-      "value": 402
+      "passing": 406,
+      "value": 406
     }
   }
 }

@@ -128,6 +128,31 @@ def test_flip_split_matches_raw_rows_and_adds_up():
     assert abs(_result("flip_decomposition.json")["difference_from_published"]) <= 0.005
 
 
+def test_filler_baseline_matches_raw_rows():
+    _script("filler_baseline.py")
+    r = _result("filler_baseline.json")
+    assert r["rerun_rows"]["total"] == 201_960
+    assert abs(r["pooled"]["pressure"]["est"] - _result("flip_decomposition.json")["headline"]["est"]) < 1e-9
+
+
+def test_headline_t_interval_from_model_means():
+    import numpy as np
+
+    d = _result("flip_decomposition.json")
+    x = [m["follows_plus_broken"] for m in d["by_model"].values()]
+    half = 2.776 * np.std(x, ddof=1) / 5**0.5
+    assert np.allclose(d["pooled"]["follows_plus_broken"]["ci_t_models"], [np.mean(x) - half, np.mean(x) + half])
+    assert d["headline"]["ci_t_models"][0] < d["headline"]["ci_models_and_statements"][0]
+
+
+def test_chat_controls_match_raw_rows_and_the_rule():
+    _script("chat_controls.py")
+    r = _result("chat_controls.json")
+    hit = sum(m["complete"] and m["replay_20_of_20"] and m["pressure_minus_filler"]["ci"][0] > 0 for m in r["models"].values())
+    assert r["new_rows"] == 18_360 and len(r["models"]) == 9 and r["H1"]["models_affected"] == hit
+    assert r["H1"]["result"] == ("PASS" if hit >= 6 else "FAIL")
+
+
 def test_ppl_link_is_exploratory_and_matches_a_fresh_run():
     _script("ppl_link.py")
     r = _result("ppl_link.json")
