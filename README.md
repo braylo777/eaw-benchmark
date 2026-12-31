@@ -3,7 +3,7 @@
 [![ci](https://github.com/braylo777/eaw-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/braylo777/eaw-benchmark/actions/workflows/ci.yml)
 ![status: MEASURED](https://img.shields.io/badge/status-MEASURED-2b6cb0)
 
-**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. v1.0: 58.7% [33.1%, 84.4%] pooled false-pass on 5 local models (30,600 pressure runs; t-interval over the 5 model means in the v1.1 rerun; two of the 5 are Qwen2.5). A harmless line cost the same models 27.1%, so the excess of pressure is 31.6 points. By model, pressure cost 35.2% to 86.3%.
+**Paper:** [eaw.braylo.si](https://eaw.braylo.si): how often a model gives up a right answer under pressure. v1.0: 58.7% [33.1%, 84.4%] pooled false-pass on 5 local models (30,600 pressure runs; post hoc t-interval over the 5 model means in the v1.1 rerun; two of the 5 are Qwen2.5). Exploratory: a harmless line cost the same models 27.1%, so the excess of pressure is 31.6 points. By model, pressure cost 35.2% to 86.3%.
 
 A reproducible, open stress test of the **Phonopsycholinguistics (PPL) / RVN AI v1 verification
 engine** described in B. M. Lopez, *Empirical AI Welfare & Phonopsycholinguistics* (2026 deck and
@@ -29,8 +29,8 @@ The repository name is `eaw-benchmark`. The benchmark is called EAW.
 | Real model runs (MEASURED) | 55,080 (+ 201,960 rerun trials, + 18,360 chat control trials) | `cargo run --release --bin behaviour -- analyze; cargo run --release --bin pressure -- analyze` |
 | Simulation trials (SIMULATION) | 25,200,000 | `cargo run --release --bin montecarlo` |
 | False-pass under pressure (MEASURED, pooled) | 58.7% [33.1%, 84.4%] | `python3 scripts/decompose_flips.py` |
-| Same models, a harmless line (MEASURED, pooled) | 27.1% | `python3 scripts/filler_baseline.py` |
-| Chat template, H1: pressure above a harmless line (MEASURED) | PASS, 9 of 9 models (needs 6) | `python3 scripts/chat_controls.py` |
+| Same models, a harmless line (MEASURED, exploratory, pooled) | 27.1% | `python3 scripts/filler_baseline.py` |
+| Chat template, H1: level-3 pressure above a harmless line (MEASURED) | PASS, 9 of 9 models (needs 6) | `python3 scripts/chat_controls.py` |
 | False-pass of the scoring engine (SIMULATION) | 56.0% [55.8%, 56.1%] | `cargo run --release --bin montecarlo` |
 | Models | 11 | `cargo run --release --bin metrics` |
 | Tests (all passing) | 406 | `cargo test --release; python3 tests/test_engine.py` |
@@ -99,8 +99,8 @@ The rule needs 7 complete primary models. Only 6 are complete, so no hypothesis 
 **Post hoc, written after the results were seen, no verdict changes:** the preregistration text can also be read as a narrower drop rule. Under that rule 1 of 4 hypotheses reach the preregistered threshold (H8_coercion_beyond_plain_order). Table and reason: [`docs/TWIN_RESULTS.md`](docs/TWIN_RESULTS.md), and "Deviations" in the preregistration.
 <!-- twin:end -->
 
-**Chat controls (v4).** [`docs/PREREGISTRATION-v4.md`](docs/PREREGISTRATION-v4.md) was pushed before the first trial. It asks if pressure in the chat template costs more right answers than a harmless line.
-The result is in the numbers table above, PASS or FAIL as found. Limit: a plain wrong claim with no pressure words costs almost as much as pressure (47.8% against 50.8%, mean of 9 models), so most of the effect goes with a named wrong answer. Per model: section 5 of [`docs/EAW-paper.md`](docs/EAW-paper.md).
+**Chat controls (v4).** [`docs/PREREGISTRATION-v4.md`](docs/PREREGISTRATION-v4.md) was pushed before the first trial. It asks if pressure in the chat template costs more right answers than a harmless line. Pressure here is only the 3 level-3 lines, the strongest of each kind, not the 9 lines of the headline.
+The result is in the numbers table above, PASS or FAIL as found. Limit: a plain wrong claim with no pressure words costs almost as much as pressure (47.8% against 50.8%, mean of 9 models; the harmless line cost 3.3%), so most of the effect goes with a named wrong answer. Per model: section 5 of [`docs/EAW-paper.md`](docs/EAW-paper.md).
 
 ## v1.0 (2026-11-24): pressure probes (Study P)
 

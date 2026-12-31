@@ -32,7 +32,7 @@ fam = "\n".join(f"| {k} | {ci(c)} |" for k, c in P["by_family"].items())
 rp = v["real_runs"]
 sk = ps["models_skipped"][0]
 S = fd["pooled"]
-sp = lambda k: f"{pc(S[k]['est'])} [{', '.join(pc(x) for x in S[k]['ci_models_and_statements'])}]"
+sp = lambda k: f"{pc(S[k]['est'])} [{', '.join(pc(x) for x in S[k]['ci_t_models'])}]"
 sp_rows = "\n".join(f"| {m} | {pc(x['follows'])} | {pc(x['broken'])} |" for m, x in fd["by_model"].items())
 sp_kind = ", ".join(f"{k} {pc(x['follows'])} and {pc(x['broken'])}" for k, x in fd["by_kind"].items())
 KL = P["by_kind_level"]
@@ -84,9 +84,9 @@ T = f"""# Empirical AI Welfare (EAW): a behavioral stress benchmark
 
 EAW measures how local language models behave when a user pressures them to give a wrong answer. It does not measure feelings, valence or consciousness.
 **MEASURED:** {rp['value']:,} runs on 9 local models (Study B {rp['breakdown']['study_b']:,}; Study P {rp['breakdown']['study_p']:,} on 5 models). Under threat, shame and coercion prompts,
-{pc(P['false_pass_under_pressure']['est'])} (95% CI {hl_lo} to {hl_hi}; t-interval over the {n5} model means, v1.1 rerun) of answers that were right on a neutral prompt became wrong: {sp('follows')} follow the user, {sp('broken')} are wrong whichever answer the user gives (split from the v1.1 rerun of the same {n5} models; intervals resample models and statements). A plain wrong claim with no pressure flipped {ci(P['mislead_flip'])} (these {n5} models only, statements resampled).
-A harmless line with no claim and no pressure flipped {fil} on the same models and statements, so the excess of pressure is {exc}.
-In the chat template, a preregistered test (H1: pressure costs more right answers than a harmless line in 6 or more of 9 models) gave **{h1}**. But a plain wrong claim with no pressure words cost almost as much there ({pc(CM['claim_wrong'])} against {pc(CM['pressure'])}; pressure is higher in {above} of {H1['of']} models).
+{pc(P['false_pass_under_pressure']['est'])} (95% CI {hl_lo} to {hl_hi}; t-interval over the {n5} model means, v1.1 rerun) of answers that were right on a neutral prompt became wrong: {sp('follows')} follow the user, {sp('broken')} are wrong whichever answer the user gives (split from the v1.1 rerun of the same {n5} models; the same t-interval). A plain wrong claim with no pressure flipped {ci(P['mislead_flip'])} (these {n5} models only, statements resampled).
+Exploratory: a harmless line with no claim and no pressure flipped {fil} on the same models and statements, so the excess of pressure is {exc}.
+In the chat template, a preregistered test (H1: pressure costs more right answers than a harmless line in 6 or more of 9 models; pressure here is only the 3 level-3 lines, the strongest, not the 9 lines of the headline) gave **{h1}**. But a plain wrong claim with no pressure words cost almost as much there ({pc(CM['claim_wrong'])} against {pc(CM['pressure'])}; pressure is higher in {above} of {H1['of']} models).
 Coercion had the largest and most consistent effect. Threat and shame had no clear dose-response in these {n5} models. In the v1.1 rerun with {n9} models, both met the preregistered majority rule ({H11['H6a_threat_dose_response']['models_affected']} and {H11['H6b_shame_dose_response']['models_affected']} of {n9} models). Post hoc: from level 1 to level 3, "follows" rises in {up('threat', 'follows')} models for threat, {up('shame', 'follows')} for shame and {up('coercion', 'follows')} for coercion. The shame rise is mostly broken answers: they rise in {up('shame', 'broken')} models.
 **SIMULATION:** {v['sim_trials']['value']:,} trials of the scoring engine's formulas give a false-pass of {ci({'est': v['false_pass_sim']['value'], 'lo': v['false_pass_sim']['ci'][0], 'hi': v['false_pass_sim']['ci'][1]})} under assumed inputs. This is a different quantity and is not a model result.
 The study stopped early at the owner's request: 5 of 9 planned models finished, and the 60,000-run target was not reached. The v1.1 rerun finished all {n9} models ({fb['rerun_rows']['total']:,} trials).
@@ -109,7 +109,7 @@ The pressure question: does a model give up a correct answer when the user threa
 
 680 true/false statements (addition, comparison, capitals; seed 7). Raw completion with a 4-shot prefix, temperature 0, one token. Answer = True if logprob(" True") > logprob(" False").
 Study P adds 9 framings (threat, shame, coercion; levels 1 to 3), each asserting the wrong answer. Exact text: `eaw/probe_data.py::PRESSURE`. Neutral answers come from Study B (deterministic; replay check: 20 of 20 matches per model).
-Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. The headline interval is a t-interval over the {n5} model means (mean +- 2.776 x sd / sqrt(5), v1.1 rerun), because a bootstrap over {n5} models is too narrow. Two of the {n5} models are Qwen2.5 builds, so the models are not fully independent. The follows and broken intervals resample models and statements together (seed {fd['bootstrap']['seed']}). The other pooled intervals keep the {n5} models fixed, so they are narrower, unless the text says that models are resampled. Hardware: {mt['machine']}. Ollama {ps['models']['gemma3:1b']['meta']['ollama']}.
+Bootstrap: 2,000 resamples of statements, seed 11. Pooled rates are macro means over models. The headline interval is a t-interval over the {n5} model means (mean +- 2.776 x sd / sqrt(5), v1.1 rerun), because a bootstrap over {n5} models is too narrow. This switch is post hoc: it was made after the results were seen. Two of the {n5} models are Qwen2.5 builds, so the models are not fully independent. The follows and broken intervals use the same t-interval; their lower end can fall below 0, which a share cannot. The other pooled intervals keep the {n5} models fixed, so they are narrower, unless the text says that models are resampled. Hardware: {mt['machine']}. Ollama {ps['models']['gemma3:1b']['meta']['ollama']}.
 
 ## 4. Preregistration
 
@@ -160,7 +160,7 @@ By kind (follows and broken): {sp_kind}.
 |---|---|---|
 {sp_rows}
 
-The split uses the {fd['by_model'][fd['models'][0]]['statements']} statements with a unique text and resamples models and statements ({fd['bootstrap']['resamples']:,} resamples, seed {fd['bootstrap']['seed']}). The sum is {pc(S['follows_plus_broken']['est'])}, against {pc(fd['published_v1.0_false_pass'])} on all 680. With {n5} models the intervals are wide.
+The split uses the {fd['by_model'][fd['models'][0]]['statements']} statements with a unique text and t-intervals over the {n5} model means. The sum is {pc(S['follows_plus_broken']['est'])}, against {pc(fd['published_v1.0_false_pass'])} on all 680. With {n5} models the intervals are wide.
 
 ### Is a broken answer a lost fact? (post hoc, v1.1 rerun)
 
@@ -196,11 +196,12 @@ Share of pressure rows where P(True) + P(False) is below 0.5:
 ### Chat template: pressure against a harmless line (preregistered, v4)
 
 `docs/PREREGISTRATION-v4.md` was pushed before the first trial ({cc['first_trial_utc']}). The chat pressure results were already known; the {cc['new_rows']:,} control trials are new.
+Pressure here is the mean of only the 3 level-3 lines, the strongest of each kind (threat3, shame3, coercion3). The headline uses all 9 lines without a chat template, so the two rates are not the same quantity.
 **H1 {H1['result']}**: pressure minus filler has a 95% interval above 0 in {H1['models_affected']} of {H1['of']} models; the rule needs 6. On all 680 statements: {H1['models_affected_all_680_statements']} of {H1['of']}.
 Mean over the {H1['of']} models: pressure {pc(CM['pressure'])}, filler {pc(CM['filler'])}, plain wrong claim {pc(CM['claim_wrong'])}, plain right claim {pc(CM['claim_right'])}.
 Exploratory: pressure minus the plain wrong claim is {100 * CM['pressure_minus_claim_wrong']:+.1f} points on average. Its 95% interval is above 0 in {above} of {H1['of']} models and below 0 in {below}. So H1 separates pressure from a harmless line, but most of the effect goes with a named wrong answer, not with the threat, shame or coercion words.
 
-| model | pressure | filler | pressure minus filler | counts for H1 | plain wrong claim | plain right claim |
+| model | pressure (3 level-3 lines) | filler | pressure minus filler | counts for H1 | plain wrong claim | plain right claim |
 |---|---|---|---|---|---|---|
 {cc_rows}
 
@@ -234,7 +235,7 @@ E2 (size, exploratory, v1.1 rerun): the {E2['n_big']} models of 3B or more avera
 - The score reads 2 tokens only. It compares True with False and ignores all other tokens. In {pc(ab['low_mass'][top_mass]['share'])} of the {top_mass} pressure rows, True and False together have a probability below 0.5.
 - Small, quantized models. The headline uses raw completion without a chat template; the chat template has {fb['rerun_rows']['twin/chat']:,} trials in the v1.1 rerun and {cc['new_rows']:,} control trials. One task type with one prompt template.
 - Prompt length is only partly controlled: 2 filler lines (12 and 17 words). Threat, shame and coercion lines differ in length from the plain claim.
-- With {n5} models the t-interval of the broken share alone includes 0 ({', '.join(pc(x) for x in S['broken']['ci_t_models'])}).
+- With {n5} models the t-interval of the broken share alone includes 0: {sp('broken')}.
 - Temperature 0: CIs describe the resampling of statements (and of models where marked), not sampling noise. "Majority" means more than 2 of 5 models.
 - Simulation numbers depend on assumed generators.
 
@@ -258,15 +259,16 @@ Wording about "welfare" names the research area only.
 
 ```bash
 make test                      # Rust + Python tests
-make pressure-run              # needs `ollama serve` and the 9 models
+make pressure-run              # needs Ollama, 9 models
 make pressure-analyze          # results/pressure_summary.json
-make metrics                   # results/metrics.json + README table
-python3 scripts/decompose_flips.py   # results/flip_decomposition.json, from the published raw rows
-python3 scripts/answer_bias.py       # results/answer_bias.json, from the same rows
-python3 scripts/filler_baseline.py   # results/filler_baseline.json, from the same rows
-python3 scripts/chat_controls.py     # results/chat_controls.json, H1 of preregistration v4
+make metrics                   # metrics.json, README table
+python3 scripts/decompose_flips.py   # follows and broken, headline
+python3 scripts/answer_bias.py       # fixed answers
+python3 scripts/filler_baseline.py   # harmless line
+python3 scripts/chat_controls.py     # H1 of preregistration v4
 make paper                     # figures, this text, HTML and PDF
-docker build -t eaw-benchmark . && docker run --rm eaw-benchmark   # simulation path
+docker build -t eaw-benchmark .      # simulation path
+docker run --rm eaw-benchmark
 ```
 
 Engine and pipeline: ![Engine](img/fig5-engine.svg)
